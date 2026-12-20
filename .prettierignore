@@ -1,0 +1,15 @@
+projects/
+logs/
+node_modules/
+web/dist/
+/docs/
+/prompts/
+*.md
+*.html
+web/styles.css
+package-lock.json
+test-results/
+playwright-report/
+.claude/
+test/support/.baseline/
+test/support/.baseline-before/

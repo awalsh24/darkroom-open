@@ -1,0 +1,237 @@
+/* The overhaul's shared controls: Action (web/js/ui/Action.tsx) and Dropdown (web/js/ui/Dropdown.tsx).
+   Pages move onto these as they're redone; the old .btn and .linkbtn go once nothing uses them. */
+/* ---------- Action ---------- */
+.dr-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-secondary);
+  font: 500 var(--text-12) / 1 var(--font);
+  font-feature-settings: var(--font-features);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast),
+    border-color var(--duration-fast),
+    color var(--duration-fast);
+}
+.dr-action:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.dr-action:active {
+  background: var(--border);
+}
+.dr-action:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 1px;
+}
+.dr-action:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.dr-action.is-raised {
+  background: var(--surface-3);
+  border-color: var(--border);
+  color: var(--text-primary);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.dr-action.is-raised:hover {
+  border-color: var(--border-strong);
+}
+.dr-action.is-raised:active {
+  background: var(--border);
+}
+/* A dr-action inside a flex column that stretches its children (.sec and the like) — the button keeps its own
+   width instead of filling the row. */
+.dr-action.fit {
+  align-self: flex-start;
+}
+.dr-action-icon {
+  display: inline-flex;
+  margin-left: -2px;
+}
+.dr-action-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Dropdown ---------- */
+.dr-dd {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.dr-dd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: var(--control-h);
+  padding: 0 6px 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--text-primary);
+  font: 500 var(--text-12) / 1 var(--font);
+  font-feature-settings: var(--font-features);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast),
+    border-color var(--duration-fast);
+}
+.dr-dd-trigger:hover,
+.dr-dd.is-open .dr-dd-trigger {
+  background: var(--surface-3);
+}
+.dr-dd.is-open .dr-dd-trigger {
+  border-color: var(--border);
+}
+.dr-dd-trigger:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 1px;
+}
+.dr-dd-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dr-dd-chev {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-secondary);
+  transition: transform var(--duration-fast);
+}
+.dr-dd.is-open .dr-dd-chev {
+  transform: rotate(180deg);
+}
+.dr-dd-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 40;
+  min-width: max(100%, 200px);
+  max-width: min(320px, 90vw);
+  max-height: 280px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 2px 6px rgba(0, 0, 0, 0.4);
+  animation: dr-dd-in var(--duration-fast) ease-out;
+}
+.dr-dd-list.is-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+.dr-dd-list:focus {
+  outline: none;
+}
+@keyframes dr-dd-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
+.dr-dd-list.is-up {
+  animation-name: dr-dd-in-up;
+}
+@keyframes dr-dd-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dr-dd-list,
+  .dr-dd-chev {
+    animation: none;
+    transition: none;
+  }
+}
+.dr-dd-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 7px 10px 7px 6px;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  line-height: 1.35;
+  cursor: pointer;
+}
+.dr-dd-opt.is-active {
+  background: var(--border);
+  color: var(--text-primary);
+}
+.dr-dd-opt[aria-selected="true"] {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.dr-dd-opt.has-divider {
+  position: relative;
+  margin-top: 9px;
+}
+.dr-dd-opt.has-divider::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 6px;
+  right: 6px;
+  border-top: 1px solid var(--border-strong);
+}
+.dr-dd-tick {
+  flex: none;
+  display: inline-flex;
+  width: 14px;
+  height: 16px;
+  align-items: center;
+}
+.dr-dd-tick svg {
+  width: 14px;
+  height: 14px;
+}
+.dr-dd-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dr-dd-text small {
+  color: var(--text-muted);
+  font-size: var(--text-11);
+  font-weight: 400;
+}
+
+/* ---------- Menu (an action list, not a value picker: web/js/ui/Menu.tsx) ---------- */
+.dr-menu {
+  display: inline-flex;
+}
+.dr-menu-list {
+  left: auto;
+  right: 0;
+  min-width: 180px;
+}
+.dr-dd-opt.danger {
+  color: var(--st-failed);
+}
+.dr-dd-opt.is-disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.dr-dd-opt.is-disabled.is-active {
+  background: transparent;
+}

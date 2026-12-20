@@ -1,0 +1,1413 @@
+/* Edit: Darkroom's editor. CapCut's layout on Darkroom's design (DESIGN.md, tokens.css): library | picture | inspector,
+   the timeline along the bottom. The page fills the window like the other workspaces; nothing on it scrolls the page. */
+:root {
+  --ed-lib-w: 320px; /* its own default, not --bin-w (used elsewhere) - drag its edge (panelSize.tsx) to override */
+  --ed-insp-w: 300px;
+  /* Taller than before the redesign; .ed-canvas just scales down to fit what's left of .ed-mid, so this one
+     number also gives the smaller preview. */
+  --ed-tl-h: clamp(300px, 47dvh, 500px);
+  --ed-head-w: 112px;
+  --ed-clip: #1d3a4f; /* main-track and video clips */
+  --ed-pic: #2f2a4a; /* pictures */
+  --ed-text: #4a3a1f; /* text */
+  --ed-audio: #1e3d2f; /* audio, where its role isn't known */
+  /* Sound roles: voice blue, effect purple, room green, music amber. -fill is the muted timeline-clip
+     background; the bare color is the brighter dot/border shade (the Sounds tab's role dot, a clip's border). */
+  --role-voice: #2f4b69;
+  --role-voice-fill: #1b2a3a;
+  --role-effect: #4b3a5c;
+  --role-effect-fill: #2a1f33;
+  --role-room: #2c4a37;
+  --role-room-fill: #17251d;
+  --role-music: #5c4625;
+  --role-music-fill: #2b2214;
+}
+
+.editor {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ed-loading {
+  padding: var(--space-6);
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+/* ---------- the bar ---------- */
+.ed-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.ed-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.ed-title h1 {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: 600;
+}
+.ed-save {
+  font-size: var(--text-12);
+  color: var(--text-muted);
+  min-width: 10em; /* the words change; the buttons beside it don't move */
+}
+.ed-save.unsaved {
+  color: var(--st-review);
+}
+.ed-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ed-render {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  font-size: var(--text-12);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+}
+.ed-render.failed {
+  color: var(--st-failed);
+}
+.ed-meter {
+  display: inline-block;
+  position: relative;
+  width: 80px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-3);
+  overflow: hidden;
+  vertical-align: middle;
+  margin-left: var(--space-2);
+}
+.ed-meter.wide {
+  flex: 1;
+  max-width: 360px;
+}
+.ed-meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--text-primary);
+  transition: width var(--duration-normal) var(--ease-out);
+}
+/* Claude (or another tab) wrote since this page last read the timeline: a strip under the bar,
+   never a silent overwrite either way. */
+.ed-conflict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--st-review);
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+}
+.ed-conflict .actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+/* The last few edits, a person's and Claude's, labelled. Same floating-panel shape as .ed-keys. */
+.ed-history {
+  position: absolute;
+  z-index: 20;
+  right: var(--space-4);
+  top: calc(100% + var(--space-2));
+  width: 320px;
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--panel-shadow);
+  font-size: var(--text-12);
+}
+.ed-history-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-1) 0;
+}
+.ed-history-row .label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-primary);
+}
+.ed-history-row .by {
+  flex: none;
+  color: var(--text-muted);
+}
+.ed-history-more {
+  text-align: center;
+  padding-top: var(--space-2);
+}
+.ed-keys {
+  position: absolute;
+  z-index: 20;
+  right: var(--space-4);
+  top: calc(100% + var(--space-2));
+  width: 340px;
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-3);
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--panel-shadow);
+  font-size: var(--text-12);
+}
+.ed-keys td {
+  padding: 3px 0;
+  color: var(--text-secondary);
+}
+.ed-keys td:first-child {
+  width: 40%;
+}
+kbd {
+  font-family: var(--font);
+  font-size: var(--text-11);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+/* ---------- library | picture | inspector ---------- */
+.ed-mid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--ed-lib-w) minmax(0, 1fr) var(--ed-insp-w);
+}
+/* Each panel is a non-scrolling outer box (so its resize handle, a direct child, is grabbable at any scroll
+   position); an inner wrapper does the actual scrolling. */
+.ed-left,
+.ed-right {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-1);
+}
+.ed-left {
+  border-right: 1px solid var(--border);
+}
+.ed-right {
+  border-left: 1px solid var(--border);
+}
+.ed-left-scroll,
+.ed-right-scroll {
+  height: 100%;
+  overflow: auto;
+}
+.ed-left-scroll {
+  display: flex;
+  flex-direction: column;
+}
+.ed-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+}
+.ed-tabs button {
+  border: 0;
+  background: none;
+  padding: 10px 0 9px;
+  font-size: var(--text-12);
+  font-weight: 500;
+  color: var(--text-secondary);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.ed-tabs button:hover {
+  color: var(--text-primary);
+}
+.ed-tabs button[aria-selected="true"] {
+  color: var(--text-primary);
+  border-bottom-color: var(--text-primary);
+}
+.ed-panel {
+  padding: var(--space-3);
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+.ed-drop {
+  padding: var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-control);
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+}
+.ed-group {
+  display: grid;
+  gap: var(--space-2);
+}
+.ed-group h4 {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-11);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.ed-group h4 .linkbtn {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.ed-libgrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.ed-lib {
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+/* Not in the cut (today's Shots group; also an imported file nothing uses yet). */
+.ed-lib.dim .ed-lib-pic {
+  opacity: 0.4;
+}
+.ed-lib-pic {
+  position: relative;
+  aspect-ratio: var(--ar, 16 / 9);
+  border-radius: var(--radius-control);
+  background: var(--surface-2) center / cover no-repeat;
+  border: 1px solid transparent;
+  transition: border-color var(--duration-fast);
+}
+.ed-lib:hover .ed-lib-pic {
+  border-color: var(--border-strong);
+}
+.ed-lib.k-audio .ed-lib-pic {
+  aspect-ratio: 16 / 9;
+  background: var(--ed-audio);
+  display: grid;
+  place-items: center;
+}
+.ed-lib-note {
+  font-size: var(--text-20);
+  color: var(--text-secondary);
+}
+.ed-lib-dur {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  font-size: var(--text-11);
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.7);
+}
+.ed-add {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--text-primary);
+  color: var(--bg);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.ed-lib:hover .ed-add,
+.ed-add:focus-visible {
+  opacity: 1;
+}
+/* A clip shot's own chain, folded under its card until opened (Group in Library.tsx). */
+.ed-lib-frames {
+  position: absolute;
+  bottom: 4px;
+  left: 4px;
+  border: 0;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.75);
+  color: var(--text-primary);
+  font-size: var(--text-12);
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 1px 6px;
+  cursor: pointer;
+}
+.ed-lib-frames:hover,
+.ed-lib-frames:focus-visible {
+  background: rgba(0, 0, 0, 0.85);
+}
+.ed-shot-frames {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.ed-shot-frames .ed-lib {
+  flex: 0 1 96px;
+  min-width: 0;
+}
+.ed-textcard {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--ed-text);
+  cursor: grab;
+}
+.ed-textcard b {
+  font-size: var(--text-20);
+  -webkit-text-stroke: 0.5px #000;
+}
+.ed-caption-pick {
+  position: relative;
+  margin-top: var(--space-2);
+}
+.ed-caption-pick > button {
+  width: 100%;
+  cursor: pointer;
+  border: none;
+  text-align: left;
+}
+.ed-caption-pick > button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.ed-caption-pick .pick-list {
+  position: absolute;
+  z-index: 20;
+  inset-inline: 0;
+  top: calc(100% + 4px);
+  margin: 0;
+  padding: var(--space-1);
+  list-style: none;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  box-shadow: var(--panel-shadow);
+}
+.ed-caption-pick .pick-list button {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  border-radius: var(--radius-control);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: var(--text-13);
+}
+.ed-caption-pick .pick-list button:hover {
+  background: var(--surface-3);
+}
+.ed-ghost {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  padding: 4px 8px;
+  font-size: var(--text-12);
+  border-radius: var(--radius-control);
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--panel-shadow);
+}
+
+/* voice */
+.ed-vo {
+  display: grid;
+  gap: var(--space-4);
+}
+.ed-vo-set {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--space-2);
+  align-items: end;
+}
+.ed-vo-set:has(> label + label) {
+  grid-template-columns: 1fr 1fr;
+}
+.ed-usage {
+  margin: 0;
+  font-size: var(--text-12);
+}
+.ed-cast {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: var(--text-12);
+}
+.ed-cast li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.ed-cast-row {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 1px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  padding: 6px;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+.ed-cast-row:hover {
+  background: var(--surface-3);
+}
+.ed-cast-name {
+  font-size: var(--text-12);
+}
+.ed-cast-row .note {
+  font-size: var(--text-11);
+}
+.ed-line {
+  display: grid;
+  gap: 6px;
+  padding: var(--space-2) 6px;
+  border-radius: var(--radius-control);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.ed-line:hover {
+  background: var(--surface-3);
+}
+.ed-line.sel {
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--select);
+}
+.ed-line b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.ed-line textarea {
+  resize: none;
+  min-height: 1.6em;
+}
+.ed-line-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ed-vo-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+  border: 1px solid var(--text-muted);
+}
+.ed-vo-dot.has {
+  background: var(--st-approved);
+  border-color: var(--st-approved);
+}
+.ed-scene + .ed-scene {
+  margin-top: var(--space-3);
+}
+.ed-scene-h {
+  margin: 0 0 4px;
+  font-size: var(--text-11);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.ed-line-act {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+.ed-picker {
+  display: grid;
+  gap: var(--space-3);
+}
+.ed-search {
+  display: flex;
+  gap: var(--space-2);
+}
+.ed-search .inp {
+  flex: 1;
+  min-width: 0;
+}
+.ed-voices {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+  max-height: 240px;
+  overflow: auto;
+}
+.ed-voice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-12);
+}
+.ed-voice > span:first-child {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+.ed-voice .note {
+  font-size: var(--text-11);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Sounds tab: a row per sound item, not a thumbnail grid ---------- */
+.ed-snd-add {
+  width: 100%;
+  text-align: left;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text-primary);
+  font-size: var(--text-12);
+  padding: var(--space-2) var(--space-3);
+  cursor: pointer;
+}
+.ed-snd-add:hover {
+  background: var(--surface-3);
+}
+.ed-snd-list {
+  display: grid;
+  gap: 2px;
+}
+.ed-snd-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 7px 6px;
+  border-radius: var(--radius-control);
+  font-size: var(--text-12);
+  background: transparent;
+  border: 0;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+.ed-snd-row:hover,
+.ed-snd-row.sel {
+  background: var(--surface-3);
+}
+.ed-snd-row.rejected {
+  opacity: 0.45;
+}
+.ed-snd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex: none;
+}
+/* The role dot's fill, and (section 8) a role-colored timeline clip's border. */
+.role-voice {
+  background: var(--role-voice);
+}
+.role-effect {
+  background: var(--role-effect);
+}
+.role-room {
+  background: var(--role-room);
+}
+.role-music {
+  background: var(--role-music);
+}
+.ed-snd-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ed-snd-len {
+  color: var(--text-muted);
+  font-size: var(--text-11);
+  flex: none;
+}
+.ed-snd-flag {
+  flex: none;
+  color: var(--st-review);
+}
+.ed-snd-act {
+  display: flex;
+  gap: 2px;
+  flex: none;
+}
+.ed-snd-act button {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-control);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  line-height: 1;
+  cursor: pointer;
+}
+.ed-snd-act button:hover {
+  background: var(--border);
+  color: var(--text-primary);
+}
+.ed-snd-act button[aria-pressed="true"].approve {
+  color: var(--st-approved);
+}
+.ed-snd-act button[aria-pressed="true"].reject {
+  color: var(--st-failed);
+}
+
+/* the picture */
+.ed-stage {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-3) var(--space-4) 0;
+}
+.ed-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.ed-canvas {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  background: #000;
+  border: 1px solid var(--border);
+}
+.ed-transport {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+}
+.ed-time {
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.ed-time.dim {
+  text-align: left;
+  color: var(--text-muted);
+}
+.ed-play {
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-primary);
+  font-size: var(--text-12);
+  cursor: pointer;
+}
+.ed-play:hover {
+  background: #333333;
+}
+.ed-media {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* the inspector */
+.ed-insp,
+.ed-insp-empty {
+  padding: var(--space-4);
+  display: grid;
+  gap: var(--space-4);
+}
+.ed-insp-empty p {
+  margin: 0;
+}
+.ed-insp-head {
+  display: grid;
+  gap: 2px;
+}
+.ed-insp-head b {
+  font-size: var(--text-13);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ed-sec {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+.ed-sec legend {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-11);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+.ed-sec-fold legend {
+  margin-bottom: 0;
+  width: 100%;
+}
+.ed-sec-fold-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-11);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.ed-sec-fold-btn span {
+  text-transform: none;
+}
+.ed-newtake {
+  display: grid;
+  gap: 6px;
+}
+.ed-newtake-pic {
+  aspect-ratio: var(--ar, 9 / 16);
+  border-radius: var(--radius-control);
+  background: var(--surface-2) center / cover no-repeat;
+  border: 1px solid var(--border);
+}
+.ed-newtake-pic.is-new {
+  border-color: var(--st-stale);
+  border-width: 2px;
+}
+.note.is-new {
+  color: var(--st-stale);
+}
+.ed-sound-prompt {
+  max-height: 6em;
+  overflow: auto;
+}
+/* Foley's samples stepper and its one-line note, next to the existing Effect/Room prompt panel. */
+.ed-foley-samples {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+}
+.ed-foley-samples select {
+  font: inherit;
+  color: var(--text-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 2px 6px;
+}
+.ed-foley-hint {
+  margin: 0;
+  font-size: var(--text-11);
+  color: var(--text-muted);
+}
+.ed-row2,
+.ed-row3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.ed-row3 {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+/* A segmented pill control (Transition in; Text's Position) - one choice among a few, no dropdown. */
+.seg {
+  display: flex;
+  gap: 2px;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 2px;
+}
+.seg button {
+  flex: 1;
+  border: 0;
+  background: none;
+  padding: 5px 8px;
+  border-radius: 5px;
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.seg button.on {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+/* One row per setting: label, slider, value - no separate editable number box (screenshot 4). */
+.ed-num {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ed-num-label {
+  flex: none;
+  width: 84px;
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+}
+.ed-num input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--text-primary);
+}
+.ed-num-val {
+  flex: none;
+  width: 52px;
+  text-align: right;
+  font-size: var(--text-12);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.ed-right input[type="color"] {
+  width: 100%;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+}
+.ed-cam-end {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+}
+.ed-grow {
+  flex: 1;
+}
+.btn.danger,
+.ed-tool.danger {
+  color: var(--st-failed);
+}
+
+/* ---------- the timeline ---------- */
+.ed-tl {
+  position: relative;
+  height: var(--ed-tl-h);
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border);
+  background: var(--surface-1);
+}
+/* Drag this top edge to resize the panel, same interaction as the bottom strip's own handle (app.css,
+   .strip-handle): a thin hit area, a pill that only shows on hover/focus/drag. */
+.ed-tl-handle {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 8px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.ed-tl-handle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  translate: -50% 0;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.ed-tl:hover .ed-tl-handle::after,
+.ed-tl-handle:focus-visible::after,
+body.is-resizing-strip .ed-tl-handle::after {
+  opacity: 1;
+}
+.ed-tl-handle:focus-visible {
+  outline: none;
+}
+/* Drag this right edge to widen the library, same interaction as the timeline's own handle above, just sideways. */
+.ed-left-handle,
+.ed-right-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 3;
+  width: 8px;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.ed-left-handle {
+  right: -4px;
+}
+.ed-right-handle {
+  left: -4px;
+}
+.ed-left-handle::after,
+.ed-right-handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: 4px;
+  height: 36px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.ed-left-handle::after {
+  left: 2px;
+}
+.ed-right-handle::after {
+  right: 2px;
+}
+.ed-left:hover .ed-left-handle::after,
+.ed-left-handle:focus-visible::after,
+.ed-right:hover .ed-right-handle::after,
+.ed-right-handle:focus-visible::after,
+body.is-resizing-panel .ed-left-handle::after,
+body.is-resizing-panel .ed-right-handle::after {
+  opacity: 1;
+}
+.ed-left-handle:focus-visible,
+.ed-right-handle:focus-visible {
+  outline: none;
+}
+body.is-resizing-panel {
+  cursor: ew-resize;
+  user-select: none;
+}
+.ed-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.ed-tool {
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  padding: 5px 8px;
+  border-radius: var(--radius-control);
+  font-size: var(--text-12);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ed-tool:hover:not([disabled]) {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.ed-tool.on {
+  color: var(--text-primary);
+  background: var(--surface-2);
+}
+.ed-tool[disabled],
+.icon-btn[disabled] {
+  opacity: 0.35;
+  cursor: default;
+}
+.ed-sep {
+  width: 1px;
+  height: 18px;
+  margin: 0 var(--space-2);
+  background: var(--border);
+}
+.ed-zoom {
+  width: 110px;
+  accent-color: var(--text-primary);
+}
+.ed-tl-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden auto;
+}
+.ed-heads {
+  flex: 0 0 var(--ed-head-w);
+  border-right: 1px solid var(--border);
+  background: var(--surface-1);
+  position: sticky;
+  left: 0;
+  height: max-content;
+  min-height: 100%;
+}
+.ed-head-ruler {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+.ed-dur {
+  font-size: var(--text-11);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+/* No role labels: a track header is just the icon its hide/mute toggle shows (eye or speaker); Main gets neither. */
+.ed-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.ed-head.is-main {
+  background: rgba(255, 255, 255, 0.02);
+}
+.ed-head.ghost {
+  opacity: 0.35;
+}
+.ed-tog {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  background: none;
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.ed-tog svg,
+.ed-head.ghost svg {
+  width: 13px;
+  height: 13px;
+}
+.ed-tog:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.ed-tog.on {
+  color: var(--st-review);
+}
+.ed-scroll {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: none;
+  height: max-content;
+  min-height: 100%;
+  touch-action: none;
+  user-select: none;
+}
+.ed-content {
+  position: relative;
+  min-height: 100%;
+}
+.ed-ruler {
+  display: block;
+  cursor: ew-resize;
+  border-bottom: 1px solid var(--border);
+}
+.ed-row {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+.ed-row.is-main {
+  background: rgba(255, 255, 255, 0.02);
+}
+.ed-row.off .ed-item {
+  opacity: 0.4;
+}
+.ed-row.ghost {
+  background: rgba(255, 255, 255, 0.015);
+}
+.ed-item {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: grab;
+  background: var(--ed-clip);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.ed-item.k-image {
+  background: var(--ed-pic);
+}
+.ed-item.k-text {
+  background: var(--ed-text);
+}
+.ed-item.k-audio {
+  background: var(--ed-audio);
+}
+/* Sound role colors: voice blue, effect purple, room green, music amber. */
+.ed-item.k-audio.role-voice {
+  background: var(--role-voice-fill);
+  box-shadow: inset 0 0 0 1px var(--role-voice);
+}
+.ed-item.k-audio.role-effect {
+  background: var(--role-effect-fill);
+  box-shadow: inset 0 0 0 1px var(--role-effect);
+}
+.ed-item.k-audio.role-room {
+  background: var(--role-room-fill);
+  box-shadow: inset 0 0 0 1px var(--role-room);
+}
+.ed-item.k-audio.role-music {
+  background: var(--role-music-fill);
+  box-shadow: inset 0 0 0 1px var(--role-music);
+}
+.ed-item.orphan {
+  opacity: 0.5;
+  outline: 1px dashed var(--text-muted);
+  outline-offset: -1px;
+}
+.ed-item.rejected {
+  opacity: 0.45;
+}
+.ed-newtake-dot {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--st-stale);
+}
+.ed-tie-badge {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  opacity: 0.8;
+}
+.ed-tie-badge svg {
+  width: 10px;
+  height: 10px;
+}
+.ed-item.sel {
+  box-shadow: inset 0 0 0 2px var(--select);
+  z-index: 2;
+}
+/* Selection always wins over a role color's border (same precedence every other item type already has). */
+.ed-item.role-voice.sel,
+.ed-item.role-effect.sel,
+.ed-item.role-room.sel,
+.ed-item.role-music.sel {
+  box-shadow: inset 0 0 0 2px var(--select);
+}
+.ed-item.dragging {
+  opacity: 0.85;
+  z-index: 5;
+  cursor: grabbing;
+}
+.ed-thumbs {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-size: auto 100%;
+  opacity: 0.7;
+}
+.ed-wave {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+}
+.ed-label {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  top: 3px;
+  font-size: var(--text-11);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+}
+.ed-draft-badge {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #7c5cff;
+  color: #fff;
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: 1px;
+}
+.ed-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+.ed-fade.in {
+  left: 0;
+  background: linear-gradient(to bottom right, rgba(0, 0, 0, 0.55) 50%, transparent 50%);
+}
+.ed-fade.out {
+  right: 0;
+  background: linear-gradient(to bottom left, rgba(0, 0, 0, 0.55) 50%, transparent 50%);
+}
+.ed-trans {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.28), transparent);
+  border-right: 1px dashed rgba(255, 255, 255, 0.5);
+}
+.ed-trans.t-black {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.7), transparent);
+}
+.ed-h {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 7px;
+  cursor: ew-resize;
+}
+.ed-h.l {
+  left: 0;
+}
+.ed-h.r {
+  right: 0;
+}
+.ed-item.sel .ed-h {
+  background: var(--select);
+  width: 5px;
+}
+.ed-playhead {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--text-primary);
+  z-index: 6;
+  pointer-events: none;
+}
+.ed-playhead i {
+  position: absolute;
+  top: 0;
+  left: -6px;
+  width: 13px;
+  height: 14px;
+  background: var(--text-primary);
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+  pointer-events: auto;
+  cursor: ew-resize;
+}
+.ed-insert {
+  position: absolute;
+  width: 2px;
+  background: var(--text-primary);
+  z-index: 7;
+  pointer-events: none;
+}
+.ed-marquee {
+  position: absolute;
+  z-index: 7;
+  border: 1px solid var(--text-secondary);
+  background: rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+.ed-tip {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  padding: 2px 6px;
+  font-size: var(--text-11);
+  font-variant-numeric: tabular-nums;
+  border-radius: 4px;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+}
+
+/* ---------- smaller windows ---------- */
+@media (max-width: 1180px) {
+  :root {
+    --ed-insp-w: 260px;
+  }
+}
+@media (max-width: 900px) {
+  .ed-mid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    overflow: auto;
+  }
+  /* Stacked, not side-by-side: the library's width is no longer a column to drag wider. */
+  .ed-left-handle {
+    display: none;
+  }
+  .ed-stage {
+    order: -1;
+    min-height: 240px;
+  }
+  /* A phone: the bar's buttons go under the title and wrap, rather than running off the right edge. */
+  .ed-bar,
+  .ed-actions {
+    flex-wrap: wrap;
+  }
+  /* The timeline's tools stay one row and scroll sideways inside it, like the steps, so the timeline keeps its height. */
+  .ed-tools {
+    overflow-x: auto;
+    overscroll-behavior-x: none;
+    scrollbar-width: none;
+  }
+  .ed-tools > * {
+    flex: none;
+  }
+}

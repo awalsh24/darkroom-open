@@ -1,0 +1,62 @@
+{
+  "name": "darkroom",
+  "version": "0.2.0",
+  "description": "Script to finished AI-animated short: plan, key frames, clips, QA, export.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node --import tsx --watch-path=server --watch-path=shared --watch-path=prompts --watch-path=mcp server/index.ts",
+    "start:plain": "npm run build && DARKROOM_BUILT=1 node --import tsx server/index.ts",
+    "phone": "npm run build && DARKROOM_BUILT=1 DARKROOM_PHONE=1 node --import tsx server/index.ts",
+    "mock": "DARKROOM_MOCK=1 node --import tsx server/index.ts",
+    "build": "vite build",
+    "test": "DARKROOM_MOCK=1 node --import tsx --test --test-reporter=dot --test-timeout=180000 'test/**/*.test.{js,ts}'",
+    "test:quick": "node tools/test-quick.mjs",
+    "types": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "check": "prettier --check . && tsc --noEmit && eslint . && npm test",
+    "e2e": "node tools/e2e-both.mjs",
+    "mcp": "node --import tsx mcp/server.ts",
+    "mcp:install": "node --import tsx mcp/install.ts",
+    "r2:check": "node --import tsx tools/r2-check.ts",
+    "backup:offsite": "node --import tsx tools/offsite-backup.ts",
+    "films:import": "node --import tsx tools/films-import.ts",
+    "films:export": "node --import tsx tools/films-export.ts",
+    "db:migrate": "node --import tsx tools/db-migrate.ts",
+    "db:snapshot": "node --import tsx tools/db-snapshot.ts",
+    "restore:drill": "node --import tsx tools/restore-drill.ts",
+    "assets:index": "node --import tsx tools/assets-index.ts",
+    "dataset": "node --import tsx tools/dataset.ts"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.0",
+    "@electric-sql/pglite-socket": "0.3.0",
+    "@eslint/js": "9.39.5",
+    "@playwright/test": "1.64.1",
+    "@types/node": "22.20.5",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.2.1",
+    "eslint": "9.39.5",
+    "globals": "17.14.0",
+    "prettier": "3.9.10",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "vite": "8.3.6"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.0",
+    "@modelcontextprotocol/sdk": "1.32.1",
+    "pg": "8.23.1",
+    "qrcode.react": "4.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  }
+}

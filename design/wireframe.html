@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Darkroom wireframe</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.4 system-ui,sans-serif;color:#222;background:#f4f4f4;height:100vh;display:flex;flex-direction:column}
+button{font:inherit;padding:5px 10px;border:1px solid #999;background:#fff;border-radius:4px;cursor:pointer}
+button:hover{background:#eee}
+button.primary{background:#222;color:#fff;border-color:#222}
+textarea{width:100%;font:inherit;padding:6px;border:1px solid #bbb;border-radius:4px;resize:vertical}
+select{font:inherit;padding:4px}
+.top{display:flex;gap:4px;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #ccc}
+.top b{margin-right:16px}
+.tab{border:none;background:none;padding:6px 10px;border-radius:4px;color:#666}
+.tab.on{background:#222;color:#fff}
+.main{flex:1;display:flex;min-height:0;position:relative}
+.bin{width:220px;background:#fff;border-right:1px solid #ccc;padding:10px;overflow:auto}
+.bin .switch{display:flex;gap:4px;margin-bottom:10px}
+.bin .switch button.on{background:#222;color:#fff}
+.group{margin-bottom:12px}
+.group h4{margin:0 0 4px;font-size:12px;color:#666;font-weight:500}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.thumb{position:relative;aspect-ratio:16/9;background:#ddd;border:2px solid transparent;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;color:#555;cursor:pointer;text-align:center}
+.thumb.sel{border-color:#222}
+.thumb .edit{position:absolute;top:2px;right:2px;display:none;font-size:11px;padding:1px 5px;background:#fff;border:1px solid #999;border-radius:3px}
+.thumb:hover .edit{display:block}
+.thumb.add{background:none;border:1px dashed #999}
+.hint{font-size:11px;color:#888}
+.center{flex:1;padding:16px 20px;overflow:auto;min-width:0}
+.big{width:100%;max-width:560px;aspect-ratio:16/9;background:#ddd;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#555}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+.chip{background:#e6e6e6;padding:2px 8px;border-radius:10px;font-size:12px}
+.chip span{cursor:pointer;margin-left:4px;color:#888}
+.panel{position:absolute;top:0;right:0;bottom:0;width:340px;background:#fff;border-left:1px solid #aaa;box-shadow:-4px 0 12px rgba(0,0,0,.08);padding:14px;overflow:auto;display:none}
+.panel.open{display:block}
+.panel .close{float:right}
+.editor .big{max-width:none}
+.timeline{background:#fff;border-top:1px solid #ccc;padding:10px 12px;display:flex;align-items:center;gap:4px;overflow-x:auto}
+.shot{position:relative;width:64px;flex:none}
+.shot .thumb{aspect-ratio:9/12}
+.shot .x{position:absolute;top:-6px;right:-6px;display:none;width:18px;height:18px;padding:0;border-radius:50%;font-size:11px;line-height:16px}
+.shot:hover .x{display:block}
+.dots{display:flex;gap:3px;justify-content:center;margin-top:3px}
+.dot{width:6px;height:6px;border-radius:50%;background:#ccc}
+.dot.done{background:#222}
+.ins{width:20px;height:20px;padding:0;flex:none;border-style:dashed;color:#888}
+.banner{background:#fff3c4;border:1px solid #e0c060;padding:6px 10px;border-radius:4px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.pagegrid{display:flex;gap:20px;align-items:flex-start}
+.pagegrid .list{width:320px}
+.pagegrid .editor{flex:1;max-width:520px}
+.small{width:120px}
+.empty{color:#888;padding:40px;text-align:center}
+</style>
+</head>
+<body>
+<div class="top" id="tabs"></div>
+<div class="main">
+  <div class="bin" id="bin"></div>
+  <div class="center" id="center"></div>
+  <div class="panel" id="panel"></div>
+</div>
+<div class="timeline" id="timeline"></div>
+
+<script>
+const PAGES=['Story','Characters','Settings','Frames','Animate','Export','Post'];
+let uid=100;const nid=()=>++uid;
+const vers=n=>({versions:Array.from({length:n},(_,i)=>i+1),active:n,prompt:''});
+const S={
+  page:'Frames',binTab:'setting',shotIdx:0,panel:null,assetPageSel:null,returnTo:null,
+  assets:[
+    {id:1,type:'setting',group:'Kitchen',label:'Wide',...vers(2)},
+    {id:2,type:'setting',group:'Kitchen',label:'Sink side',...vers(1)},
+    {id:3,type:'setting',group:'Street',label:'Night',...vers(3)},
+    {id:4,type:'character',group:'Lead',label:'Sheet',...vers(2)},
+    {id:5,type:'character',group:'Old man',label:'Sheet',...vers(1)},
+  ],
+  shots:[]
+};
+const mkShot=(f,c)=>({id:nid(),frame:vers(f),last:null,clip:vers(c),refs:[]});
+S.shots=[mkShot(2,1),mkShot(1,2),mkShot(3,0),mkShot(1,0),mkShot(0,0)];
+const shot=()=>S.shots[S.shotIdx];
+const asset=id=>S.assets.find(a=>a.id===id);
+const has=o=>o&&o.versions.length>0;
+
+function go(p){S.page=p;S.panel=null;render()}
+
+function renderTabs(){
+  const t=document.getElementById('tabs');
+  t.innerHTML='<b>Darkroom</b>'+PAGES.map(p=>`<button class="tab ${S.page===p?'on':''}" onclick="go('${p}')">${p}</button>`).join('');
+}
+
+function renderBin(){
+  const b=document.getElementById('bin');
+  const show=S.page==='Frames'||S.page==='Animate';
+  b.style.display=show?'block':'none';
+  if(!show)return;
+  const items=S.assets.filter(a=>a.type===S.binTab);
+  const groups=[...new Set(items.map(a=>a.group))];
+  const refs=shot()?shot().refs:[];
+  b.innerHTML=`<div class="switch">
+    <button class="${S.binTab==='setting'?'on':''}" onclick="S.binTab='setting';render()">Settings</button>
+    <button class="${S.binTab==='character'?'on':''}" onclick="S.binTab='character';render()">Characters</button></div>
+    ${groups.map(g=>`<div class="group"><h4>${g}</h4><div class="grid">
+      ${items.filter(a=>a.group===g).map(a=>`<div class="thumb ${refs.includes(a.id)?'sel':''}" onclick="toggleRef(${a.id})">${a.label}<br>v${a.active}
+        <button class="edit" onclick="event.stopPropagation();openPanel({kind:'asset',id:${a.id}})">edit</button></div>`).join('')}
+      <div class="thumb add" onclick="newAngle('${g}')">+ angle</div></div></div>`).join('')}
+    <p class="hint">Click = use as reference on this frame.<br>Hover → edit = open editor in side panel.</p>`;
+}
+
+function toggleRef(id){
+  const s=shot();if(!s)return;
+  s.refs=s.refs.includes(id)?s.refs.filter(r=>r!==id):[...s.refs,id];render();
+}
+function newAngle(group){
+  const src=S.assets.find(a=>a.group===group);
+  const a={id:nid(),type:src.type,group,label:'New angle',...vers(0)};
+  S.assets.push(a);openPanel({kind:'asset',id:a.id});
+}
+
+function versionControls(obj,label){
+  return `<div class="row">
+    <label>Versions <select onchange="setActive(this.value)">${obj.versions.map(v=>`<option ${v===obj.active?'selected':''}>${v}</option>`).join('')}</select></label>
+    <span class="hint">${obj.versions.length} take${obj.versions.length===1?'':'s'} kept</span></div>
+    <textarea rows="3" placeholder="Prompt for ${label}" oninput="curObj().prompt=this.value">${obj.prompt||''}</textarea>`;
+}
+
+let editTarget=null;
+function curObj(){
+  const t=editTarget;
+  if(t.kind==='asset')return asset(t.id);
+  if(t.kind==='frame')return shot().frame;
+  if(t.kind==='clip')return shot().clip;
+  if(t.kind==='last')return shot().last;
+}
+function setActive(v){curObj().active=+v;render()}
+function gen(t){editTarget=t;const o=curObj();const n=o.versions.length+1;o.versions.push(n);o.active=n;render()}
+
+function editor(t,inPanel){
+  editTarget=t;
+  const o=curObj();
+  let title='',extra='';
+  if(t.kind==='asset'){
+    title=`${o.group} — ${o.label}`;
+    const pg=o.type==='setting'?'Settings':'Characters';
+    extra=`<div class="row"><button onclick="newAngle('${o.group}')">+ New angle</button>
+      ${inPanel?`<a href="#" onclick="openFullPage(${o.id});return false">Open in ${pg} page →</a>`:''}</div>`;
+  } else title=`Last frame — Shot ${S.shotIdx+1}`;
+  const tj=JSON.stringify(t).replace(/"/g,"'");
+  return `<div class="editor"><h3>${title}</h3>
+    <div class="big">${has(o)?`v${o.active}`:'Empty — generate or paste'}</div>
+    ${versionControls(o,title)}
+    <div class="row"><button class="primary" onclick="gen(${tj})">Generate</button><button onclick="gen(${tj})">Paste image</button><button onclick="navigator.clipboard&&navigator.clipboard.writeText(curObj().prompt||'')">Copy prompt</button></div>
+    ${extra}</div>`;
+}
+
+function openPanel(t){S.panel=t;render()}
+function closePanel(){S.panel=null;render()}
+function openFullPage(id){
+  const a=asset(id);
+  S.returnTo={page:S.page,shotIdx:S.shotIdx};
+  S.assetPageSel=id;S.panel=null;S.page=a.type==='setting'?'Settings':'Characters';render();
+}
+function goBack(){const r=S.returnTo;S.returnTo=null;S.page=r.page;S.shotIdx=r.shotIdx;render()}
+
+function renderPanel(){
+  const p=document.getElementById('panel');
+  if(!S.panel){p.className='panel';p.innerHTML='';return}
+  p.className='panel open';
+  p.innerHTML=`<button class="close" onclick="closePanel()">✕ Close</button>`+editor(S.panel,true);
+}
+
+function renderCenter(){
+  const c=document.getElementById('center');
+  const s=shot();
+  if(S.page==='Story'){c.innerHTML=`<h2>Story</h2><textarea rows="18" placeholder="Write the story here"></textarea>`;return}
+  if(S.page==='Export'){c.innerHTML=`<h2>Export</h2><p>${S.shots.filter(x=>has(x.clip)).length} of ${S.shots.length} shots have clips.</p><button class="primary">Export for CapCut</button>`;return}
+  if(S.page==='Post'){c.innerHTML=`<h2>Post</h2><button>Import edited video</button><div class="row"><button>TikTok</button><button>Instagram</button><button>YouTube</button></div>`;return}
+  if(S.page==='Settings'||S.page==='Characters'){
+    const type=S.page==='Settings'?'setting':'character';
+    const items=S.assets.filter(a=>a.type===type);
+    if(!S.assetPageSel||asset(S.assetPageSel)?.type!==type)S.assetPageSel=items[0]?.id;
+    const groups=[...new Set(items.map(a=>a.group))];
+    c.innerHTML=`${S.returnTo?`<div class="banner"><span>You came here from Shot ${S.returnTo.shotIdx+1}</span><button onclick="goBack()">← Back to ${S.returnTo.page} · Shot ${S.returnTo.shotIdx+1}</button></div>`:''}
+      <h2>${S.page}</h2><div class="pagegrid"><div class="list">
+      ${groups.map(g=>`<div class="group"><h4>${g}</h4><div class="grid">${items.filter(a=>a.group===g).map(a=>`<div class="thumb ${a.id===S.assetPageSel?'sel':''}" onclick="S.assetPageSel=${a.id};render()">${a.label}<br>v${a.active}</div>`).join('')}<div class="thumb add" onclick="newAngle('${g}')">+ angle</div></div></div>`).join('')}
+      <button onclick="addGroup('${type}')">+ New ${type}</button></div>
+      ${S.assetPageSel?editor({kind:'asset',id:S.assetPageSel},false):''}</div>
+      <p class="hint">Same editor component as the side panel.</p>`;
+    return;
+  }
+  if(!s){c.innerHTML=`<div class="empty">No shots. Use + in the timeline.</div>`;return}
+  if(S.page==='Frames'){
+    editTarget={kind:'frame'};
+    c.innerHTML=`<h2>Frame — Shot ${S.shotIdx+1}</h2>
+      <div class="big">${has(s.frame)?`Start frame v${s.frame.active}`:'Empty — generate or paste'}</div>
+      <div class="row">References: ${s.refs.length?s.refs.map(r=>{const a=asset(r);return `<span class="chip">${a.group} · ${a.label}<span onclick="toggleRef(${r})">✕</span></span>`}).join(''):'<span class="hint">click items in the bin to add</span>'}</div>
+      ${versionControls(s.frame,'start frame')}
+      <div class="row"><button class="primary" onclick="gen({kind:'frame'})">Generate</button><button onclick="gen({kind:'frame'})">Paste image</button><button>Copy prompt</button>
+      <button onclick="go('Animate')" style="margin-left:auto">Animate this shot →</button></div>`;
+  }
+  if(S.page==='Animate'){
+    if(!has(s.frame)){c.innerHTML=`<h2>Animate — Shot ${S.shotIdx+1}</h2><div class="empty">This shot needs a start frame first.<br><br><button onclick="go('Frames')">Make the frame</button></div>`;return}
+    editTarget={kind:'clip'};
+    c.innerHTML=`<h2>Animate — Shot ${S.shotIdx+1}</h2>
+      <div class="row">
+        <div><div class="hint">Start frame</div><div class="thumb small" onclick="go('Frames')">v${s.frame.active}</div></div>
+        <div><div class="hint">Last frame (optional)</div>
+          ${s.last?`<div class="thumb small" onclick="openPanel({kind:'last'})">${has(s.last)?'v'+s.last.active:'empty'}</div>`:`<button onclick="s=shot();s.last=vers(0);openPanel({kind:'last'})">+ Add last frame</button>`}
+        </div></div>
+      <div class="big">${has(s.clip)?`▶ Clip v${s.clip.active}`:'No clip yet'}</div>
+      ${versionControls(s.clip,'motion')}
+      <div class="row"><button class="primary" onclick="gen({kind:'clip'})">Animate</button></div>`;
+  }
+}
+function addGroup(type){const name=prompt('Name');if(!name)return;const a={id:nid(),type,group:name,label:type==='setting'?'Wide':'Sheet',...vers(0)};S.assets.push(a);S.assetPageSel=a.id;render()}
+
+function renderTimeline(){
+  const t=document.getElementById('timeline');
+  const show=S.page==='Frames'||S.page==='Animate';
+  t.style.display=show?'flex':'none';if(!show)return;
+  let h='<span class="hint" style="margin-right:6px">Timeline</span>';
+  h+=`<button class="ins" title="Insert shot" onclick="ins(0)">+</button>`;
+  S.shots.forEach((s,i)=>{
+    h+=`<div class="shot"><div class="thumb ${i===S.shotIdx?'sel':''}" onclick="S.shotIdx=${i};S.panel=null;render()">${i+1}</div>
+      <button class="x" onclick="rm(${i})">✕</button>
+      <div class="dots"><span class="dot ${has(s.frame)?'done':''}" title="frame"></span><span class="dot ${has(s.clip)?'done':''}" title="clip"></span></div></div>
+      <button class="ins" title="Insert shot" onclick="ins(${i+1})">+</button>`;
+  });
+  h+='<span class="hint" style="margin-left:12px">dots: frame · clip</span>';
+  t.innerHTML=h;
+}
+function ins(i){S.shots.splice(i,0,mkShot(0,0));S.shotIdx=i;S.panel=null;render()}
+function rm(i){S.shots.splice(i,1);S.shotIdx=Math.max(0,Math.min(S.shotIdx,S.shots.length-1));render()}
+
+function render(){renderTabs();renderBin();renderCenter();renderPanel();renderTimeline()}
+render();
+</script>
+</body>

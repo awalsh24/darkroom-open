@@ -1,0 +1,4057 @@
+/* The app shell, base components and the Frames/Animate workspace, on the tokens in tokens.css (rules: DESIGN.md).
+   Loaded after styles.css, so where both style a thing, this wins. */
+
+/* ---------- base ---------- */
+/* A sideways trackpad swipe that runs past the end of a strip would otherwise go back or forward a page. */
+html,
+body {
+  overscroll-behavior-x: none;
+}
+html {
+  background: var(--bg);
+}
+body {
+  background: var(--canvas);
+  background-attachment: fixed;
+  font-family: var(--font);
+  font-feature-settings: var(--font-features);
+  font-size: var(--text-13);
+  line-height: 1.45;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+}
+:focus-visible {
+  outline: 1.5px solid var(--select);
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+/* A folder path or a key in running text breaks where it must instead of pushing the page wider than a phone. */
+code {
+  overflow-wrap: anywhere;
+}
+.note {
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+}
+
+/* ---------- shell: Home has its own bar; the Studio has one bar (Darkroom, the film, its steps, the budget) ---------- */
+.app {
+  display: block;
+  min-height: 100%;
+}
+.rail {
+  display: none;
+}
+.brand {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex: none;
+}
+.brand b {
+  font-size: var(--text-15);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.brand span {
+  font-size: var(--text-11);
+  color: var(--text-muted);
+}
+.topbar .steps {
+  flex-direction: row;
+  gap: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: none;
+  scrollbar-width: none;
+  min-width: 0;
+  /* Without a containing block of its own, a flex-shrunk overflow-x:auto element doesn't fully isolate its
+     children's scrollable overflow from the document's own scrollWidth on every engine - harmless at 7 steps, but
+     the 8th (Style Frame, December) pushed it a few px past a 320px window. No visual change; just containment. */
+  position: relative;
+}
+.topbar .steps button {
+  display: inline-flex;
+  width: auto;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--text-13);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    color var(--duration-fast),
+    background var(--duration-fast);
+}
+.topbar .steps button:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+.topbar .steps button[aria-current="step"] {
+  background: none;
+  color: var(--text-primary);
+  box-shadow: inset 0 -1.5px 0 var(--select);
+  border-radius: 0;
+}
+.topbar .steps .n {
+  font-size: var(--text-11);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.topbar {
+  top: var(--topbar-h);
+  height: var(--filmbar-h);
+  padding-block: 0;
+  align-items: center;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.proj {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-2);
+}
+.proj small {
+  display: none;
+}
+.stat {
+  flex-direction: row;
+  gap: 6px;
+  align-items: baseline;
+}
+.stat small {
+  font-size: var(--text-11);
+  color: var(--text-muted);
+}
+.stat b {
+  font-size: var(--text-13);
+}
+
+/* Claude updated the plan: a strip right under the steps row, first on every step. It takes its own room (the workspaces
+   subtract --plan-h, which PlanBanner keeps up to date) rather than floating over the page. */
+.plan-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) max(var(--space-4), env(safe-area-inset-right, 0px)) var(--space-2)
+    max(var(--space-4), env(safe-area-inset-left, 0px));
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.plan-banner b {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.plan-banner > span {
+  min-width: 0;
+  max-height: 4.5em;
+  overflow: auto;
+}
+.plan-banner span ul {
+  margin: var(--space-1) 0 0;
+  padding-left: var(--space-5);
+}
+.plan-banner .actions {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+.content {
+  padding-block: var(--space-6) var(--space-8);
+  gap: var(--space-5);
+  max-width: none; /* fill wide screens: no dead band on the right */
+}
+.head h1 {
+  font-size: var(--text-20);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.head.sub h2 {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: 600;
+}
+.head.sub {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  border: 1px solid transparent;
+  background: var(--surface-3);
+  color: var(--text-primary);
+  border-radius: var(--radius-control);
+  padding: 7px 12px;
+  font-weight: 500;
+  font-size: var(--text-13);
+  transition:
+    background var(--duration-fast),
+    border-color var(--duration-fast),
+    transform var(--duration-fast);
+}
+.btn.sm {
+  padding: 5px 10px;
+  font-size: var(--text-12);
+}
+.btn:hover:not([disabled]) {
+  background: #2e2e2e;
+  border-color: transparent;
+}
+.btn:active:not([disabled]) {
+  transform: translateY(0.5px);
+  background: #292929;
+}
+.btn.primary {
+  background: var(--accent);
+  color: #ffffff;
+  border-color: var(--accent);
+}
+.btn.primary:hover:not([disabled]) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+.btn.ghost {
+  background: none;
+  border-color: transparent;
+  color: var(--text-secondary);
+}
+.btn.ghost:hover:not([disabled]) {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+.btn .cost {
+  opacity: 0.75;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-3);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: var(--text-12);
+  line-height: 1;
+}
+.icon-btn:hover {
+  background: #333333;
+}
+.linkbtn {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+/* ---------- surfaces and fields ---------- */
+.panel {
+  background: var(--surface-1);
+  border-color: var(--border);
+  border-radius: var(--radius-panel);
+}
+.inp {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+.inp:focus {
+  border-color: var(--border-strong);
+}
+/* Camera + motion, merged into one box (Animate's maker-clip): the camera wording as one line on top,
+   the motion prompt below, reading as a single field instead of two stacked ones. Fixed height, not a max,
+   so the box never grows or shrinks with how long the prompt happens to be. Its own smaller cap, not
+   .prompt-composer's - a camera+motion prompt runs a few lines, nowhere near a written image prompt's length, and
+   matching that larger box left most of it empty. */
+.prompt-box {
+  display: flex;
+  flex-direction: column;
+  height: min(calc(var(--room) - 460px), 360px);
+  overflow-y: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  transition: border-color var(--duration-fast);
+}
+.prompt-box:focus-within {
+  border-color: var(--border-strong);
+}
+.prompt-box .inp {
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+.prompt-box .inp:focus {
+  border-color: transparent;
+}
+.prompt-box .cam-line {
+  border-bottom: 1px solid var(--border);
+}
+.select2 {
+  padding: 5px 8px;
+  font-size: var(--text-12);
+}
+.tabs2 {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  background: var(--surface-2);
+  border-radius: var(--radius-control);
+}
+.tabs2 button {
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: var(--text-12);
+  font-weight: 500;
+  cursor: pointer;
+}
+.tabs2 button.on {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+
+/* ---------- pictures, status ---------- */
+.thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--ar, 16 / 9);
+  background: var(--surface-2);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.thumb.thumb-square {
+  aspect-ratio: 1;
+}
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.thumb.is-empty {
+  border: 1px dashed var(--border-strong);
+  background: none;
+}
+.thumb-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: var(--text-11);
+  text-align: center;
+  padding: 4px;
+}
+.thumb > .sdot {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+}
+.sdot {
+  display: inline-grid;
+  place-items: center;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1.5px var(--bg);
+}
+.sdot.s-empty {
+  background: none;
+  border: 1.5px solid var(--text-muted);
+  box-shadow: none;
+}
+.sdot.s-approved {
+  background: var(--st-approved);
+}
+.sdot.s-review {
+  background: var(--st-review);
+}
+.sdot.s-failed {
+  background: var(--st-failed);
+}
+.sdot.s-rejected {
+  background: var(--st-rejected);
+}
+.sdot.s-stale {
+  background: var(--st-stale);
+}
+.sdot.s-changed {
+  background: var(--st-review);
+}
+.sdot.s-working {
+  width: 12px;
+  height: 12px;
+  background: none;
+  box-shadow: none;
+  color: var(--st-working);
+}
+.sdot.s-working svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: turn 1s linear infinite;
+}
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.schip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+}
+/* The older status chips on Animate, in the same colors (review was white, too close to working). */
+.chip.review {
+  color: var(--st-review);
+  border-color: color-mix(in srgb, var(--st-review) 50%, transparent);
+}
+.chip.busy {
+  color: var(--st-working);
+  border-color: var(--border-strong);
+}
+.chip.ok {
+  color: var(--st-approved);
+}
+.chip.bad {
+  color: var(--st-failed);
+}
+
+.chip2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 3px 4px 3px 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: var(--text-12);
+}
+.chip2 img {
+  width: 34px;
+  aspect-ratio: var(--ar, 16 / 9);
+  object-fit: cover;
+  border-radius: 4px;
+}
+.chip2-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip2-x {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+.chip2-x:hover {
+  color: var(--text-primary);
+  background: var(--surface-3);
+}
+
+/* ---------- the workspace (Frames, Animate): bin | shot, timeline along the bottom ---------- */
+.content.is-workspace {
+  padding: 0;
+  gap: 0;
+  max-width: none;
+  height: calc(100dvh - var(--topbar-h) - var(--filmbar-h) - var(--plan-h, 0px));
+  overflow: hidden;
+}
+.workspace {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr); /* the References pane sets its own width: open or a slim rail */
+  grid-template-rows: minmax(0, 1fr) var(--timeline-h);
+}
+.ws-center {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4) var(--space-6) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  overscroll-behavior: contain;
+}
+/* the bin */
+.bin {
+  grid-row: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-1);
+  border-right: 1px solid var(--border);
+}
+.bin .tabs2 {
+  align-self: stretch;
+}
+.bin .tabs2 button {
+  flex: 1;
+}
+.bin-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-right: 2px;
+  overscroll-behavior: contain;
+}
+.bin-group h4 {
+  margin: 0 0 6px;
+  font-size: var(--text-12);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+.bin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+body.vertical .bin-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.use-tag {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--select);
+  color: #000000;
+  font-size: 10px;
+  font-weight: 600;
+}
+.bin-hint {
+  margin: 0;
+  font-size: var(--text-11);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.bin-hint b {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* the timeline */
+.shot-timeline {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  background: var(--surface-1);
+  border-top: 1px solid var(--border);
+  min-width: 0;
+}
+.tl-label {
+  flex: none;
+  font-size: var(--text-11);
+  color: var(--text-muted);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+.tl-label b {
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.tl-row {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: none;
+  padding: 10px 2px 8px;
+  scrollbar-width: thin;
+}
+.tl-shot {
+  position: relative;
+  flex: none;
+  height: calc(var(--strip-tile-h) + 18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+/* Wraps just the start thumbnail, so .tl-x anchors to it alone - not to .tl-shot, whose box widens with a shot's
+   chain and used to carry the ✕ off past its own tile (shot 25's card had none, for exactly this reason). */
+.tl-start {
+  position: relative;
+  display: flex;
+}
+.tl-pick {
+  all: unset;
+  height: var(--strip-tile-h);
+  cursor: pointer;
+  border-radius: var(--radius-control);
+}
+.tl-pick .thumb {
+  height: var(--strip-tile-h);
+  width: auto;
+  outline: 1.5px solid transparent;
+  outline-offset: -1.5px;
+}
+.tl-pick .thumb:not(.thumb-square) {
+  aspect-ratio: var(--strip-tile-ar);
+}
+.tl-pick:hover .thumb {
+  outline-color: var(--border-strong);
+}
+/* Whichever tile is actually open highlights - the start frame, or (ShotTimeline's chain) one specific middle or
+   last frame - never the start tile by default just because its shot is selected. */
+.tl-pick.on .thumb {
+  outline: 2px solid var(--select);
+  outline-offset: -2px;
+}
+.tl-chain-pick.on .thumb.tl-mini {
+  outline: 2px solid var(--select);
+  outline-offset: -2px;
+}
+.tl-n {
+  position: absolute;
+  left: 4px;
+  top: 3px;
+  font-size: var(--text-11);
+  font-weight: 600;
+  text-shadow: 0 0 3px #000000;
+  font-variant-numeric: tabular-nums;
+}
+.tl-x {
+  position: absolute;
+  right: -5px;
+  top: -6px;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.tl-shot:hover .tl-x,
+.tl-x:focus-visible {
+  opacity: 1;
+}
+.tl-x:hover {
+  background: var(--st-failed);
+}
+.tl-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 12px;
+}
+.tl-insert {
+  flex: none;
+  width: 18px;
+  height: var(--strip-tile-h);
+  margin-bottom: 18px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--text-15);
+  opacity: 0.45;
+  transition:
+    opacity var(--duration-fast),
+    background var(--duration-fast);
+}
+.tl-insert:hover,
+.tl-insert:focus-visible {
+  opacity: 1;
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+/* The gap's other control: make the next shot's picture this shot's last frame. Only appears when eligible,
+   so it sits right above Insert's "+" in the same gap rather than taking its own space normally. */
+.tl-use-next-end {
+  flex: none;
+  width: 18px;
+  height: var(--strip-tile-h);
+  margin-bottom: 18px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+  font-size: var(--text-13);
+  opacity: 0.6;
+  transition:
+    opacity var(--duration-fast),
+    background var(--duration-fast);
+}
+.tl-use-next-end:hover,
+.tl-use-next-end:focus-visible {
+  opacity: 1;
+  background: var(--surface-3);
+}
+.tl-shot.drop-before .tl-pick .thumb {
+  box-shadow: -3px 0 0 var(--select);
+}
+.tl-shot.drop-after .tl-pick .thumb {
+  box-shadow: 3px 0 0 var(--select);
+}
+.tl-shot.is-dragging {
+  opacity: 0.4;
+}
+/* A shot's chain: the start tile, then its middle and last frames, the same size as the start tile
+   (was a tiny fixed 32px square), with a clearly visible chain-link between every pair. */
+.tl-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tl-chain {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.tl-link {
+  all: unset;
+  cursor: pointer;
+  font-size: var(--text-20);
+  line-height: 1;
+  color: var(--text-muted);
+}
+.tl-link.is-off {
+  opacity: 0.5;
+}
+.tl-link:hover,
+.tl-link:focus-visible {
+  color: var(--text-primary);
+}
+.tl-chain-pick,
+.tl-chain-add {
+  all: unset;
+  cursor: pointer;
+}
+/* Wraps one middle or last frame's tl-chain-pick, so its own ✕ (a real delete, unlike the chain-link's unlink)
+   anchors to that single tile and not the whole strip. */
+.tl-chain-item {
+  position: relative;
+  display: flex;
+}
+.tl-chain-x {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.tl-chain-item:hover .tl-chain-x,
+.tl-chain-x:focus-visible {
+  opacity: 1;
+}
+.tl-chain-x:hover {
+  background: var(--st-failed);
+  color: #fff;
+}
+.tl-chain-pick .thumb.tl-mini {
+  height: var(--strip-tile-h);
+  width: auto;
+  outline: 1.5px solid transparent;
+  outline-offset: -1.5px;
+}
+.tl-chain-pick .thumb.tl-mini:not(.thumb-square) {
+  aspect-ratio: var(--strip-tile-ar);
+}
+.tl-chain-pick:hover .thumb.tl-mini {
+  outline-color: var(--border-strong);
+}
+.tl-chain-add {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: var(--strip-tile-h);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  font-size: var(--text-15);
+  opacity: 0.6;
+}
+.tl-chain-add:hover,
+.tl-chain-add:focus-visible {
+  opacity: 1;
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.tl-key {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  font-size: var(--text-11);
+  color: var(--text-muted);
+}
+.tl-key-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+/* "N to review": a plain text toggle, not a pill — on when the strip is filtered to it. */
+.tl-review {
+  all: unset;
+  flex: none;
+  cursor: pointer;
+  font-size: var(--text-11);
+  font-weight: 500;
+  color: var(--st-review);
+  padding: 3px 6px;
+  border-radius: var(--radius-control);
+}
+.tl-review:hover,
+.tl-review:focus-visible {
+  background: color-mix(in srgb, var(--st-review) 14%, transparent);
+}
+.tl-review.is-on {
+  background: color-mix(in srgb, var(--st-review) 24%, transparent);
+  color: var(--text-primary);
+}
+
+/* the side panel */
+.side-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: var(--timeline-h);
+  width: min(var(--panel-w), 100%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-1);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--panel-shadow);
+  animation: slide-in var(--duration-normal) var(--ease-out);
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+.sp-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-2) var(--space-2) 0;
+}
+.sp-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--space-4) var(--space-6);
+  overscroll-behavior: contain;
+}
+
+/* what a Generate sends */
+/* "Attach a picture": the same buttons under every list of pictures sent with a prompt */
+.attach.dragover {
+  outline: 1.5px dashed var(--text-primary);
+  outline-offset: 2px;
+}
+
+/* Animate: start, middle and last frame, beside the prompt box (was its own full-width row above the
+   clip and the prompt, pushing both out of view without a scroll). Small and wrapping, since the side column is
+   narrower than the page. */
+.frames-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.frames-row .mini {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 80px;
+}
+.frames-row figcaption {
+  font-size: var(--text-11);
+  color: var(--text-secondary);
+}
+.mini-pic {
+  all: unset;
+  cursor: pointer;
+  display: block;
+  border-radius: var(--radius-control);
+}
+.mini-pic:hover .thumb {
+  outline: 1.5px solid var(--border-strong);
+  outline-offset: -1.5px;
+}
+.mini-pic.add {
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--ar, 16 / 9);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  text-align: center;
+}
+.mini-pic.add:hover {
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}
+.step-animate .inspector {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+/* ---------- Locations and Characters pages: grid | editor ---------- */
+
+/* the shared editor */
+
+/* ---------- small pieces ---------- */
+.back-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-8) var(--space-6);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-panel);
+}
+.empty-state p {
+  margin: 0;
+}
+
+/* ---------- narrow windows ---------- */
+@media (max-width: 1280px) {
+  .brand span {
+    display: none;
+  }
+}
+@media (max-width: 820px) {
+  .topbar {
+    position: static;
+    height: auto;
+    padding-block: var(--space-2);
+  }
+  .brand span,
+  .tl-key {
+    display: none;
+  }
+  .content.is-workspace {
+    height: auto;
+    overflow: visible;
+  }
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+  }
+  .bin {
+    grid-row: 1;
+    max-height: 220px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .ws-center {
+    grid-row: 2;
+    overflow: visible;
+    padding: var(--space-4);
+  }
+  .shot-timeline {
+    grid-row: 3;
+    position: sticky;
+    bottom: 0;
+    height: var(--timeline-h);
+  }
+  .side-panel {
+    position: fixed;
+    top: calc(var(--topbar-h) + var(--filmbar-h));
+    bottom: 0;
+    width: 100%;
+  }
+}
+
+/* ---------- fit the window (no scrolling to reach "Change this image"; a taller prompt) ----------
+   The picture and the prompt column (.studio) sit at comparable widths; the picture's own height comes from
+   what's left of the window (--room). */
+:root {
+  --room: calc(100dvh - var(--topbar-h) - var(--filmbar-h) - var(--plan-h, 0px) - var(--timeline-h));
+}
+.content.is-workspace .ws-center {
+  overflow: hidden;
+  padding-bottom: var(--space-4);
+}
+/* Animate: the clip sits in the same .studio grid Characters/Locations/Frames use (below), the
+   picture and the prompt column at comparable widths, centered the same way (above) instead of stretched to
+   fill the window - both the picture and the prompt box are already height-capped, so, like Frames, it fits
+   without needing to scroll internally. */
+.content.step-animate .inspector {
+  gap: var(--space-3);
+}
+
+/* The strip on Locations and Characters: groups with a label, in the timeline's place. */
+.workspace.no-bin {
+  grid-template-columns: minmax(0, 1fr);
+}
+.asset-strip .tl-row {
+  gap: var(--space-5);
+  align-items: flex-start;
+  padding-top: 6px;
+}
+.strip-group {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.strip-label {
+  font-size: var(--text-11);
+  color: var(--text-muted);
+}
+.strip-items {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+.asset-strip .tl-shot {
+  height: auto;
+  gap: 3px;
+}
+.asset-strip .tl-pick,
+.asset-strip .tl-pick .thumb {
+  height: var(--strip-tile-h);
+}
+.strip-name {
+  max-width: calc(var(--strip-tile-h) * 1.7);
+  font-size: var(--text-11);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.asset-strip .tl-shot.on .strip-name {
+  color: var(--text-primary);
+}
+.strip-add {
+  height: var(--strip-tile-h);
+  aspect-ratio: var(--strip-tile-ar);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--text-11);
+  cursor: pointer;
+  white-space: nowrap;
+  padding: 0 8px;
+}
+.strip-add.thumb-square {
+  aspect-ratio: auto;
+}
+.strip-add:hover {
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}
+
+@media (max-width: 1100px) {
+  .content.is-workspace .ws-center {
+    overflow: auto;
+  }
+}
+/* The steps sit in the film bar, beside the film. */
+.topbar {
+  gap: var(--space-4);
+}
+.topbar .steps {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.topbar .meter {
+  flex: none;
+}
+.topbar .steps button[aria-current="step"] {
+  box-shadow: inset 0 -1.5px 0 var(--select);
+}
+.topbar {
+  flex-wrap: nowrap;
+}
+.topbar .meter {
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+}
+/* A phone or narrow window: one row can't hold the film, seven steps and the budget, so the bar takes two rows. The film
+   picker and the budget share the first; the steps get the whole second row and scroll sideways inside it. */
+@media (max-width: 820px) {
+  .topbar {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+  .topbar .proj {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .topbar .meter {
+    width: auto;
+    margin-left: auto;
+  }
+  .topbar .steps {
+    order: 1;
+    flex: 1 1 100%;
+    padding: 0;
+  }
+}
+
+/* Delete sits at the end of an editor's buttons, a real button (it read as plain text as a ghost). */
+
+/* The editor's three parts: the action row, the picture, and what makes it. On a page the picture fills the left and
+   the action row heads the right-hand column; in the side panel they stack with the action row first. */
+
+/* ---------- the Walkthrough (film bar button): every shot with its picture, over any page ---------- */
+.walk-over {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.walk-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-6);
+  border-bottom: 1px solid var(--border);
+}
+.walk-title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.walk-title h2 {
+  margin: 0;
+  font-size: var(--text-15);
+}
+.walk-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.walk-body {
+  flex: 1;
+  overflow: auto;
+  padding: var(--space-4) var(--space-6) var(--space-8);
+}
+.walk-body .walk-shots {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+/* A shot card: the picture on the left, the words on the right (Story and the Walkthrough). */
+.shot-card {
+  display: grid;
+  grid-template-columns: clamp(180px, 24%, 360px) minmax(0, 1fr);
+  align-items: start;
+}
+.shot-body {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.shot-pic {
+  margin: 0;
+  display: grid;
+  gap: 6px;
+}
+.shot-pic-box {
+  display: grid;
+  place-items: center;
+  aspect-ratio: var(--ar, 16 / 9);
+  padding: 0;
+  overflow: hidden;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.shot-pic-box:has(img, video) {
+  border-style: solid;
+  border-color: var(--border);
+}
+.shot-pic-box:hover {
+  border-color: var(--text-secondary);
+}
+.shot-pic-box img,
+.shot-pic-box video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.shot-pic-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 760px) {
+  .shot-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* "Close without saving?" under the Walkthrough's bar: the same inline confirm as the rest of the app. */
+.walk-ask {
+  margin: var(--space-3) var(--space-6) 0;
+}
+
+/* Story: the film's plants, between the timeline and the shots. Each row: what, set up in, paid off in, Delete. */
+.plants {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.plant {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+.plant .inp {
+  font-size: 13px;
+  padding: 5px 8px;
+}
+@media (max-width: 760px) {
+  .plant {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .plant > .inp:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Story: one central box, like a chat prompt ---------- */
+.composer-wrap {
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding-block: clamp(var(--space-8), 10vh, 96px) var(--space-8);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.composer-title {
+  margin: 0;
+  text-align: center;
+  color: var(--text-primary);
+  font-size: var(--text-28);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.composer-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.composer-tagline {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-15);
+}
+.composer {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.composer:focus-within {
+  border-color: var(--border-strong);
+}
+.composer.dragover {
+  border-color: var(--text-primary);
+  outline: 1px dashed var(--text-primary);
+  outline-offset: 4px;
+}
+.composer-box.script-box {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 180px;
+  max-height: 60vh;
+  field-sizing: content;
+  resize: none;
+  background: none;
+  border: 0;
+  outline: none;
+  padding: var(--space-4) var(--space-4) var(--space-2);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-size: var(--text-15);
+  line-height: 1.6;
+}
+.composer-box::placeholder {
+  color: var(--text-muted);
+}
+.composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-2);
+}
+.composer-attach {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+}
+.composer-attach:hover {
+  color: var(--text-primary);
+}
+@media (max-width: 600px) {
+  .composer-title {
+    font-size: var(--text-20);
+  }
+}
+
+/* ---------- Home bar: Darkroom on the left, the sections in the middle ---------- */
+.homebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--topbar-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-4);
+  padding-inline: max(var(--space-4), env(safe-area-inset-left, 0px))
+    max(var(--space-4), env(safe-area-inset-right, 0px));
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.homebar .tabs {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.homebar .tabs::-webkit-scrollbar {
+  display: none;
+}
+.homebar .tabs button {
+  all: unset;
+  cursor: pointer;
+  padding: 6px 12px;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--text-13);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    color var(--duration-fast),
+    background var(--duration-fast);
+}
+.homebar .tabs button:hover {
+  color: var(--text-primary);
+  background: var(--surface-2);
+}
+.homebar .tabs button:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+.homebar .tabs button[aria-current="page"] {
+  color: var(--text-primary);
+  background: none;
+  box-shadow: inset 0 -1.5px 0 var(--select);
+  border-radius: 0;
+}
+/* "Darkroom" is a button in both bars: Home's goes to Films, the Studio's goes back Home. */
+button.brand {
+  all: unset;
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  cursor: pointer;
+  min-width: 0;
+  border-radius: var(--radius-control);
+}
+button.brand:hover b {
+  color: var(--text-secondary);
+}
+button.brand:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 4px;
+}
+@media (max-width: 600px) {
+  .homebar {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+  .homebar .tabs button {
+    padding: 10px 8px;
+  }
+}
+
+/* The Studio's bar has two rows: --topbar-h is the film-and-tools row, --filmbar-h the steps row, so the
+   workspaces' height sums still hold. */
+body:not(.away) {
+  --topbar-h: 40px;
+}
+.topbar {
+  top: 0;
+}
+.topbar .film-name {
+  min-width: 0;
+  max-width: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: var(--text-13);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--border);
+}
+
+/* ---------- Films: New film beside the heading; each card's ⋯ menu ---------- */
+.films-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.films-head h1 {
+  margin: 0;
+  font-size: var(--text-20);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.films-search {
+  flex: 1;
+  max-width: 320px;
+}
+.film-card {
+  position: relative;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+.film-card:focus-within {
+  border-color: var(--border-strong);
+}
+.film-menu {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  z-index: 2;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.film-card:hover .film-menu,
+.film-card:focus-within .film-menu,
+.film-menu.is-open {
+  opacity: 1;
+}
+.film-menu-btn {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
+  background: rgba(0, 0, 0, 0.7);
+  color: var(--text-primary);
+  font-size: var(--text-15);
+  cursor: pointer;
+}
+.film-menu-btn:hover,
+.film-menu.is-open .film-menu-btn {
+  background: var(--surface-3);
+}
+.film-menu-btn:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+.film-menu-list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1);
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.film-menu-list button {
+  all: unset;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: var(--text-13);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.film-menu-list button:hover,
+.film-menu-list button:focus-visible {
+  background: var(--surface-2);
+}
+.film-meta .ctitle {
+  margin: 0;
+  font-size: var(--text-13);
+  font-weight: 600;
+  width: 100%;
+  padding-right: 0;
+}
+@media (hover: none) {
+  .film-menu {
+    opacity: 1;
+  }
+}
+
+/* ---------- Studio bar, two rows: film and tools on top, the steps centered under them ---------- */
+.topbar {
+  height: calc(var(--topbar-h) + var(--filmbar-h));
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 0;
+  padding-block: 0;
+}
+.studio-row {
+  height: var(--topbar-h);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.studio-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+.tool-btn {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast),
+    background var(--duration-fast);
+}
+.tool-btn:hover {
+  color: var(--text-primary);
+  background: var(--surface-2);
+}
+.tool-btn:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+.tool-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.topbar .steps {
+  height: var(--filmbar-h);
+  flex: none;
+  justify-content: center;
+  align-items: stretch;
+  border-top: 1px solid var(--border);
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+}
+.topbar .steps button {
+  height: 100%;
+  box-sizing: border-box;
+  padding-inline: 14px;
+}
+@media (max-width: 820px) {
+  .topbar {
+    height: auto;
+  }
+  .topbar .steps {
+    order: 0;
+    justify-content: flex-start;
+  }
+  .studio-row .proj {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .tool-btn {
+    padding: 8px;
+  }
+  .tool-btn .tool-word {
+    display: none;
+  }
+}
+
+/* ---------- Film settings: a panel over the right side ---------- */
+.fs-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(0, 0, 0, 0.5);
+  animation: fs-fade var(--duration-normal) var(--ease-out);
+}
+.fs-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 41;
+  width: min(760px, 100vw);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-1);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--panel-shadow);
+  animation: fs-in var(--duration-normal) var(--ease-out);
+}
+@keyframes fs-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@keyframes fs-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fs-panel,
+  .fs-scrim {
+    animation: none;
+  }
+}
+/* The page list down the left, the page on the right. */
+.fs-main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.fs-nav {
+  flex: none;
+  width: 168px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3) var(--space-6);
+  border-right: 1px solid var(--border);
+}
+.fs-nav-item {
+  all: unset;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 7px var(--space-3);
+  border-radius: var(--radius-control);
+  font-size: var(--text-13);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast),
+    color var(--duration-fast);
+}
+.fs-nav-item:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+.fs-nav-item.on {
+  background: var(--surface-3);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.fs-nav-item:focus-visible {
+  outline: 2px solid var(--select);
+}
+.fs-dot {
+  width: 6px;
+  height: 6px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--select);
+}
+.fs-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-2) var(--space-6) var(--space-8);
+}
+.fs-body .note {
+  margin: 0;
+}
+/* At phone width the pages are a row of tabs above the page. */
+@media (max-width: 640px) {
+  .fs-main {
+    flex-direction: column;
+  }
+  .fs-nav {
+    width: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 0 var(--space-4) var(--space-2);
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .fs-nav-item {
+    flex: none;
+  }
+  .fs-body {
+    padding-inline: var(--space-5);
+  }
+}
+/* Models: each tier's model. */
+.fs-tiers {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.fs-tier {
+  display: grid;
+  grid-template-columns: minmax(150px, 1fr) 2fr;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-13);
+}
+.fs-tier-name {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.fs-tier-name small {
+  font-size: var(--text-11);
+  color: var(--text-muted);
+}
+.fs-tier .inp {
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .fs-tier {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+}
+/* Style: the shot styles, each a card. */
+.fs-styles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.fs-style {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+}
+.fs-style-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.fs-style-head .inp {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+}
+.fs-style > .inp {
+  width: 100%;
+}
+.fs-x {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.fs-x:hover:not(:disabled) {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.fs-x:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.fs-x:focus-visible {
+  outline: 2px solid var(--select);
+}
+.fs-foot {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-5);
+  background: var(--surface-1);
+  border-top: 1px solid var(--border);
+  animation: fs-fade var(--duration-fast) var(--ease-out);
+}
+.fs-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--space-5) var(--space-5) var(--space-3);
+  background: var(--surface-1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fs-head h2 {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: 600;
+}
+.fs-close {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.fs-close:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.fs-close:focus-visible {
+  outline: 2px solid var(--select);
+}
+.fs-sec {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.fs-sec h3 {
+  margin: 0;
+  font-size: var(--text-11);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.fs-shapes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.fs-shape {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: var(--space-4) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-2);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color var(--duration-fast);
+}
+.fs-shape:hover {
+  border-color: var(--border-strong);
+}
+.fs-shape.on {
+  border-color: var(--select);
+}
+.fs-shape:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: 2px;
+}
+.fs-shape b {
+  font-size: var(--text-13);
+  font-weight: 600;
+}
+.fs-shape small {
+  font-size: var(--text-11);
+  color: var(--text-muted);
+}
+.fs-shape-box {
+  display: block;
+  border: 1.5px solid var(--text-secondary);
+  border-radius: 3px;
+  margin-bottom: var(--space-2);
+}
+.fs-shape-box.v {
+  width: 22px;
+  height: 38px;
+}
+.fs-shape-box.h {
+  width: 52px;
+  height: 30px;
+  margin-block: 4px calc(var(--space-2) + 4px);
+}
+.fs-shape.on .fs-shape-box {
+  border-color: var(--text-primary);
+}
+.fs-panel textarea.inp {
+  width: 100%;
+  resize: vertical;
+  font-size: var(--text-13);
+  line-height: 1.55;
+}
+
+/* ---------- Budget in the bar: what's spent, and a meter whose track is the budget. It only shows. ---------- */
+.studio-tools .meter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-3);
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--border);
+}
+.studio-tools .meter small {
+  font-size: var(--text-12);
+  color: var(--text-muted);
+}
+.studio-tools .meter b {
+  font-size: var(--text-13);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.meter-track {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 5px;
+  overflow: hidden;
+  background: var(--surface-3);
+  border-radius: 3px;
+}
+.meter-track u,
+.meter-track i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  text-decoration: none;
+}
+.meter-track u {
+  background: var(--border-strong);
+}
+.meter-track i {
+  background: var(--text-primary);
+}
+.meter.is-over .meter-track u,
+.meter.is-over b {
+  color: var(--st-stale);
+}
+.meter.is-over .meter-track u {
+  background: var(--st-stale);
+}
+@media (max-width: 820px) {
+  .studio-tools .meter {
+    margin-left: 0;
+    padding-left: var(--space-2);
+  }
+  .studio-tools .meter small {
+    display: none;
+  }
+  .meter-track {
+    width: 40px;
+  }
+}
+
+/* Budget in Film settings: a ledger. Labels on the left, amounts on the right, a rule above what's left. */
+.fs-ledger {
+  display: flex;
+  flex-direction: column;
+}
+.fs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: 40px;
+  font-size: var(--text-15);
+  color: var(--text-secondary);
+}
+.fs-row b {
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.fs-row-edit {
+  margin-bottom: var(--space-2);
+  color: var(--text-primary);
+  cursor: text;
+}
+.fs-money-inp {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  width: 132px;
+  height: 36px;
+  padding-inline: var(--space-3);
+  box-sizing: border-box;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  transition: border-color var(--duration-fast);
+}
+.fs-money-inp:hover {
+  border-color: var(--border-strong);
+}
+.fs-money-inp:focus-within {
+  border-color: var(--select);
+}
+.fs-money-inp input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  color: var(--text-primary);
+  font-size: var(--text-15);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.fs-total {
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  color: var(--text-primary);
+}
+.fs-total b {
+  font-weight: 600;
+}
+.fs-total.is-over,
+.fs-total.is-over b {
+  color: var(--st-stale);
+}
+
+/* A finished step's pill is light green instead of a ✓. The current step keeps its underline. */
+.topbar .steps button.is-done {
+  background: color-mix(in srgb, var(--st-approved) 14%, transparent);
+  color: color-mix(in srgb, var(--st-approved) 70%, var(--text-primary));
+}
+.topbar .steps button.is-done .n {
+  color: inherit;
+  opacity: 0.7;
+}
+.topbar .steps button.is-done:hover {
+  background: color-mix(in srgb, var(--st-approved) 24%, transparent);
+  color: var(--text-primary);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Under Story's box once there's a shot list: how many shots, how long, and the way into the Walkthrough. */
+.composer-shots {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-13);
+}
+
+/* Story fills the window, so the page background (--canvas, on body) sits behind the whole box. */
+.content.step-story {
+  min-height: calc(100dvh - var(--topbar-h) - var(--filmbar-h));
+}
+
+/* ---------- The studio: the picture on the left, one prompt box on the right ---------- */
+.studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr);
+  gap: var(--space-3) var(--space-6);
+  align-items: start;
+}
+.studio.in-panel {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+/* The name sits above the picture; the prompt lines up with the picture's top. */
+.studio > .studio-head {
+  grid-column: 1;
+  grid-row: 1;
+}
+.studio > .studio-pic {
+  grid-column: 1;
+  grid-row: 2;
+}
+.studio > .studio-side {
+  grid-column: 2;
+  grid-row: 2;
+}
+.studio.in-panel > .studio-side {
+  grid-column: 1;
+  grid-row: 3;
+}
+.studio-pic,
+.studio-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+/* The picture and its prompt in one bordered card (widened to Characters, Locations, Style
+   Frame and Animate): .studio-card takes over .studio's own grid (which becomes display:contents, so its
+   children place themselves in this grid instead of their own) without changing Studio.tsx itself, which every
+   editor shares. Frames alone also has a line sibling (.frames-line) that lands directly under the picture. */
+.studio-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(340px, 1fr);
+  gap: var(--space-3) var(--space-6);
+  align-items: start;
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  padding: var(--space-5);
+}
+.studio-card > .studio {
+  display: contents;
+}
+.frames-line {
+  grid-column: 1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  align-self: start;
+  max-width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: var(--space-2) var(--space-3);
+  color: var(--text-primary);
+  font-size: var(--text-13);
+  text-align: left;
+  cursor: pointer;
+}
+.frames-line:disabled {
+  cursor: default;
+  color: var(--text-secondary);
+}
+.frames-line-play {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  color: var(--bg);
+  font-size: var(--text-11);
+}
+.frames-line:disabled .frames-line-play {
+  background: var(--surface-3);
+  color: var(--text-muted);
+}
+.frames-line-who {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--text-11);
+}
+.studio-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.studio-meta {
+  display: block;
+  font-size: var(--text-11);
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.studio-head .ctitle {
+  margin: 2px 0 0;
+  font-size: var(--text-20);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+/* The verdict on what's on stage now: Approve/Reject sit above the prompt box, not under it, so they're
+   visible the moment a picture appears instead of waiting below a long prompt or the shot's own fields. */
+.studio-verdict {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+/* At the foot of the prompt box, under the style row: one box, not a second bar under it. Sticky within the
+   box's own scroll (prompt-composer caps and scrolls itself) so Generate stays reachable under a long prompt. */
+.studio-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+}
+.studio-actions .studio-go {
+  margin-left: auto;
+}
+/* The model/tier picker, at the foot of the prompt box like a chat app's: a compact pill beside the
+   buttons, not the legacy .inp's full-width default. */
+.studio-actions select.inp {
+  width: auto;
+  padding: 7px 12px;
+  font-size: var(--text-13);
+}
+.btn.is-approved {
+  background: color-mix(in srgb, var(--st-approved) 16%, transparent);
+  color: color-mix(in srgb, var(--st-approved) 75%, var(--text-primary));
+}
+@media (max-width: 1100px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .studio > .studio-side {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+
+/* The stage: the picture or clip as large as fits, its versions stepped through with ‹ › on it. */
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 280px;
+  max-height: min(64vh, 640px);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+.stage img,
+.stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.stage-count-note {
+  margin-left: var(--space-2);
+  padding-left: var(--space-2);
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+}
+.stage.is-empty {
+  border-style: dashed;
+}
+.stage.dragover {
+  border-color: var(--select);
+}
+.stage-empty,
+.stage-working {
+  padding: var(--space-6);
+  text-align: center;
+  font-size: var(--text-13);
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.stage-empty b {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+.stage-working {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.stage-arrow {
+  all: unset;
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--text-primary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast),
+    background var(--duration-fast);
+}
+.stage-arrow.prev {
+  left: var(--space-3);
+}
+.stage-arrow.next {
+  right: var(--space-3);
+}
+.stage:hover .stage-arrow,
+.stage-arrow:focus-visible {
+  opacity: 1;
+}
+.stage-arrow:hover {
+  background: rgba(0, 0, 0, 0.85);
+}
+.stage-arrow:disabled {
+  opacity: 0 !important;
+  pointer-events: none;
+}
+.stage-arrow:focus-visible {
+  outline: 2px solid var(--select);
+}
+.stage-count,
+.stage-tag {
+  position: absolute;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.7);
+  font-size: var(--text-11);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+.stage-count {
+  bottom: var(--space-3);
+  left: 50%;
+  translate: -50% 0;
+}
+.stage-tag {
+  top: var(--space-3);
+  left: var(--space-3);
+  color: color-mix(in srgb, var(--st-approved) 80%, var(--text-primary));
+}
+.stage-use {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+}
+
+/* The sheet and its views, under the stage: click one to show it above. */
+.views-row {
+  display: flex;
+  flex-wrap: wrap; /* wraps rather than scrolls, so a picker opened from "+ View" is never clipped */
+  gap: var(--space-2) var(--space-3);
+  padding: 2px;
+}
+/* Its groups (a location's angles, then its views), with a hairline between. */
+.views-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.views-group + .views-group {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--border);
+}
+.view-tile {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 76px;
+}
+.view-tile > button:first-child,
+.view-add-btn {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 76px;
+  cursor: pointer;
+}
+.view-tile img,
+.view-tile:not(.view-add) > button:first-child > span:first-child,
+.view-add-btn > span {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: var(--text-11);
+  color: var(--text-muted);
+}
+.view-tile small {
+  font-size: var(--text-11);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.view-tile.is-on img,
+.view-tile.is-on > button:first-child > span:first-child {
+  outline: 2px solid var(--select);
+  outline-offset: 1px;
+}
+.view-tile button:focus-visible img {
+  outline: 2px solid var(--select);
+}
+.view-add-btn > span {
+  border-style: dashed;
+  font-size: var(--text-15);
+}
+.view-add-btn:focus-visible > span {
+  outline: 2px solid var(--select);
+}
+.view-add-btn:hover > span,
+.view-add-btn[aria-expanded="true"] > span {
+  border-color: var(--border-strong);
+  color: var(--text-primary);
+}
+.views-row.dragover {
+  outline: 1px dashed var(--select);
+  border-radius: var(--radius-control);
+}
+
+/* A shot's frame chain under its picture: the same tile as .view-tile, with a chain-link icon and an
+   optional "+" in each gap between two tiles. */
+.chain-row {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 2px;
+}
+.chain-item {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.chain-gap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding-bottom: 14px;
+}
+.chain-link {
+  all: unset;
+  cursor: pointer;
+  font-size: var(--text-15);
+  line-height: 1;
+  color: var(--text-muted);
+}
+.chain-link.is-off {
+  opacity: 0.55;
+}
+.chain-link:hover,
+.chain-link:focus-visible {
+  color: var(--text-primary);
+}
+.chain-add {
+  all: unset;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px dashed var(--border);
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: var(--text-13);
+  opacity: 0.6;
+}
+.chain-add:hover,
+.chain-add:focus-visible {
+  opacity: 1;
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+.chain-add-tail {
+  align-self: center;
+  margin: 0 4px;
+}
+/* A real delete for a middle or last frame tile: shows on hover, unlike the chain-link's unlink, which
+   only skips it for Animate. Only tiles that pass onDelete get one - never the start frame, which deletes with the
+   shot itself. */
+.chain-tile-x {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.view-tile:hover .chain-tile-x,
+.chain-tile-x:focus-visible {
+  opacity: 1;
+}
+.chain-tile-x:hover {
+  background: var(--st-failed);
+  color: #fff;
+}
+
+/* The prompt box: the pictures sent with it along its top, the text under them, copy on hover. Held to a fixed
+   height, roughly the picture's own height (the same room-based cap .stage uses; fixed rather than a max so the
+   box doesn't grow or shrink shot to shot) so a long written prompt doesn't make the whole
+   right-hand column dwarf the picture on the left, and switching to a shot with a shorter or longer prompt doesn't
+   shift the page's padding or alignment — it scrolls as one box instead, Approve/Reject included below it. */
+.prompt-composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: min(calc(var(--room) - 160px), 640px);
+  overflow-y: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  transition: border-color var(--duration-fast);
+}
+.prompt-composer:focus-within {
+  border-color: var(--border-strong);
+}
+/* "+ Add a reference" opens its picker upward (.pc-add .picker), anchored inside this box's own scroll. With the box
+   clipping overflow for its own scroll, a picker opened near the top of the current scroll position was clipped
+   there too — invisible to the eye but still catching clicks on the box behind it, since what one has scrolled to
+   varies by how many pinned references and how long the prompt is (a character's sheet vs. a location's still). */
+.prompt-composer:has(.picker) {
+  overflow: visible;
+}
+.prompt-composer.is-over,
+.prompt-composer.dragover {
+  border-color: var(--select);
+  border-style: dashed;
+}
+.pc-copy {
+  all: unset;
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  min-width: 28px;
+  padding-inline: 6px;
+  box-sizing: border-box;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast),
+    background var(--duration-fast);
+}
+.pc-copy svg {
+  width: 15px;
+  height: 15px;
+}
+.prompt-composer:hover .pc-copy,
+.pc-copy:focus-visible,
+.pc-copy.is-done {
+  opacity: 1;
+}
+.pc-copy:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.pc-copy.is-done {
+  color: var(--st-approved);
+}
+.pc-copy:focus-visible {
+  outline: 2px solid var(--select);
+}
+.pc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) 44px 0 var(--space-3);
+}
+.pc-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pc-thumb {
+  all: unset;
+  display: block;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-3);
+  cursor: pointer;
+}
+.pc-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.pc-thumb:focus-visible {
+  outline: 2px solid var(--select);
+}
+.pc-none {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 4px;
+  font-size: 9px;
+  color: var(--text-muted);
+  text-align: center;
+}
+.pc-chip.is-pinned .pc-thumb {
+  border-color: var(--select);
+  cursor: default;
+}
+/* Nothing picked yet: a start or continuity chip with no picture, styled like the app's other "click to
+   add" slots (e.g. .tl-chain-add) instead of a solid filled chip, so it reads as a picker, not a stray attachment. */
+.pc-chip.is-unset .pc-thumb {
+  border-style: dashed;
+  border-color: var(--border);
+  background: none;
+}
+.pc-chip.is-unset .pc-tag {
+  color: var(--text-muted);
+}
+.pc-tag {
+  max-width: 56px;
+  font-size: 10px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pc-x {
+  all: unset;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 9px;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.pc-chip:hover .pc-x,
+.pc-x:focus-visible {
+  opacity: 1;
+}
+.pc-text {
+  all: unset;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 220px;
+  /* No cap here: .prompt-composer caps and scrolls the whole box (chips, text and all) as one, so there's a single
+     scrollbar instead of one nested inside another. */
+  field-sizing: content;
+  padding: var(--space-3) 44px var(--space-2) var(--space-4);
+  color: var(--text-primary);
+  font-size: var(--text-13);
+  line-height: 1.65;
+  white-space: pre-wrap;
+}
+.pc-text::placeholder {
+  color: var(--text-muted);
+}
+.pc-foot {
+  display: flex;
+  align-items: center;
+  padding: var(--space-1) var(--space-2) var(--space-2);
+}
+.pc-add {
+  position: relative;
+}
+/* The "reveal" tier's reference-picture strip (ReferenceStrip, animate.tsx) reuses pc-chip/pc-thumb/
+   pc-tag/pc-x's look, so it matches the prompt box's own reference chips without duplicating their styling. */
+.reveal-refs .pc-chips {
+  margin-top: var(--space-1);
+}
+.ref-warn {
+  display: inline-flex;
+  color: var(--warn);
+  font-size: var(--text-12);
+  margin: 0 2px;
+  cursor: help;
+}
+.pc-add-btn {
+  all: unset;
+  padding: 5px 8px;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  cursor: pointer;
+}
+.pc-add-btn:hover,
+.pc-add-btn[aria-expanded="true"] {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.pc-add-btn:focus-visible {
+  outline: 2px solid var(--select);
+}
+.pc-add .picker {
+  bottom: calc(100% + 4px);
+  top: auto;
+}
+/* The style row at the foot of the box: one line, only its buttons clickable; a picture not on the film's style is
+   marked with a white rule above it. */
+.pc-style {
+  border-top: 1px solid var(--border);
+}
+.pc-style.is-own {
+  border-top-color: var(--select);
+}
+.pc-style-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: calc(var(--control-h) + var(--space-3));
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  font-size: var(--text-12);
+}
+.pc-style-label {
+  color: var(--text-muted);
+}
+.pc-style-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+.pc-style.is-own .pc-style-name {
+  color: var(--text-primary);
+}
+.pc-style-row .dr-dd {
+  margin-left: -4px;
+  min-width: 0;
+}
+.pc-style-actions {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.pc-style-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0 var(--space-4) var(--space-3);
+}
+.pc-style-body textarea.inp {
+  width: 100%;
+  resize: vertical;
+  font-size: var(--text-13);
+  line-height: 1.55;
+}
+.pc-style-save {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+.pc-style-save .inp {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The ⋯ menu: the rare actions of an editor. */
+.more-menu {
+  position: relative;
+  flex: none;
+}
+.more-btn {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--text-15);
+  cursor: pointer;
+}
+.more-btn:hover,
+.more-menu.is-open .more-btn {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.more-btn:focus-visible {
+  outline: 2px solid var(--select);
+}
+.more-list {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 8;
+  min-width: 190px;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-1);
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.more-list button {
+  all: unset;
+  padding: 7px 10px;
+  border-radius: 4px;
+  font-size: var(--text-13);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.more-list button:hover,
+.more-list button:focus-visible {
+  background: var(--surface-2);
+}
+.more-list button.is-danger {
+  color: var(--st-failed);
+}
+.more-list button:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+  background: none;
+}
+
+/* ---------- The bottom strip's size: drag its top edge; the tiles grow with it ---------- */
+:root {
+  --strip-tile-h: max(
+    1px,
+    calc(var(--timeline-h) - 56px)
+  ); /* 62px at the strip's own 118px; never negative when collapsed */
+}
+.shot-timeline {
+  position: relative;
+}
+.strip-handle {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 8px;
+  cursor: ns-resize;
+  touch-action: none;
+}
+.strip-handle::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  translate: -50% 0;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  opacity: 0;
+  transition: opacity var(--duration-fast);
+}
+.shot-timeline:hover .strip-handle::after,
+.strip-handle:focus-visible::after,
+body.is-resizing-strip .strip-handle::after {
+  opacity: 1;
+}
+.strip-handle:focus-visible {
+  outline: none;
+}
+/* Collapsed: a slim bar, no tiles. The whole bar (not just the thin drag edge) is draggable or clickable
+   to bring it back, since there's nothing left to grab onto otherwise. */
+html.strip-collapsed .strip-handle {
+  height: auto;
+  bottom: 0;
+}
+html.strip-collapsed .shot-timeline {
+  justify-content: center;
+}
+html.strip-collapsed .shot-timeline .tl-label,
+html.strip-collapsed .shot-timeline .tl-row,
+html.strip-collapsed .shot-timeline .tl-key,
+html.strip-collapsed .shot-timeline .tl-review {
+  display: none;
+}
+html.strip-collapsed .shot-timeline::after {
+  content: "▲ Show";
+  font-size: var(--text-11);
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+body.is-resizing-strip {
+  cursor: ns-resize;
+  user-select: none;
+}
+
+.fs-panel .fs-title {
+  font-size: var(--text-15);
+  font-weight: 500;
+  padding: 9px 12px;
+}
+/* A strip tile that can be dragged onto a prompt box: presses go to the tile, not its (undraggable) picture. */
+.tl-shot[draggable="true"] img {
+  pointer-events: none;
+}
+
+/* A strip tile's ✕: shows on hover and deletes what the tile stands for, after asking. */
+.strip-x {
+  all: unset;
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-size: 9px;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast),
+    background var(--duration-fast);
+}
+.tl-shot:hover .strip-x,
+.strip-x:focus-visible {
+  opacity: 1;
+}
+.strip-x:hover {
+  background: var(--st-failed);
+  border-color: var(--st-failed);
+}
+.strip-x:focus-visible {
+  outline: 2px solid var(--select);
+}
+@media (hover: none) {
+  .strip-x {
+    opacity: 1;
+  }
+}
+
+/* ---------- ▶ Play: the film as it stands, in a single card ---------- */
+.play-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 62;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(0, 0, 0, 0.75);
+}
+.play-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  max-width: 92vw;
+  max-height: 92vh;
+}
+.play-close {
+  position: absolute;
+  right: var(--space-3);
+  top: var(--space-3);
+  background: none;
+  border: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-15);
+  cursor: pointer;
+}
+.play-close:hover {
+  color: var(--text-primary);
+}
+.play-screen {
+  max-height: 70vh;
+  max-width: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-2);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+}
+.play-canvas {
+  max-width: 100%;
+  max-height: 70vh;
+  width: auto;
+  height: auto;
+}
+.play-segs {
+  display: flex;
+  gap: 2px;
+  width: 100%;
+  height: 4px;
+}
+.play-segs span {
+  flex: none;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+.play-segs span.done {
+  background: var(--text-primary);
+}
+.play-segs span.now {
+  background: var(--text-secondary);
+}
+.play-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.play-toggle,
+.play-step {
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.play-step {
+  width: 32px;
+  height: 32px;
+  font-size: var(--text-11);
+}
+.play-toggle {
+  width: 42px;
+  height: 42px;
+  border: none;
+  background: var(--text-primary);
+  color: var(--bg);
+  font-size: var(--text-13);
+}
+.play-step:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---------- Darkroom's own "are you sure?", in place of the browser's confirm box ---------- */
+.dr-confirm-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: rgba(0, 0, 0, 0.6);
+  animation: fs-fade var(--duration-fast) var(--ease-out);
+}
+.dr-confirm {
+  width: min(420px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  animation: dr-confirm-in var(--duration-normal) var(--ease-out);
+}
+@keyframes dr-confirm-in {
+  from {
+    transform: translateY(8px) scale(0.98);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dr-confirm,
+  .dr-confirm-scrim {
+    animation: none;
+  }
+}
+.dr-confirm h2 {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-primary);
+}
+.dr-confirm p {
+  margin: 0;
+  font-size: var(--text-13);
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+.dr-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+/* The Reject dialog: same shell as "are you sure?", a wider panel for the tags and text box. */
+.dr-reject {
+  width: min(480px, 100%);
+}
+.dr-reject-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+.dr-reject-text {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--text-primary);
+  resize: vertical;
+}
+.btn.destructive {
+  background: var(--st-failed);
+  color: #fff;
+}
+.btn.destructive:hover {
+  background: color-mix(in srgb, var(--st-failed) 85%, #000);
+}
+
+/* Recently Deleted: reuses the confirm dialog's shell, wider to fit a scrollable list of entries. */
+.rd-dialog {
+  width: min(480px, 100%);
+  max-height: 70vh;
+}
+.rd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  overflow-y: auto;
+}
+.rd-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.rd-thumb {
+  width: 48px;
+  height: 48px;
+  flex: none;
+}
+.rd-label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-13);
+  color: var(--text-primary);
+}
+.rd-label small {
+  color: var(--text-muted);
+}
+
+/* ---------- Lightbox: any picture, full screen ---------- */
+.lightbox-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6);
+  background: rgba(0, 0, 0, 0.85);
+  animation: fs-fade var(--duration-fast) var(--ease-out);
+}
+.lightbox-body {
+  /* vw/vh, not %: a percentage here resolves against the grid cell, which (place-items: center) sizes itself to its
+     content, so it would never actually cap anything and the picture would show at its full generated resolution. */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: calc(100vw - 2 * var(--space-6));
+  max-height: calc(100vh - 2 * var(--space-6));
+  cursor: default;
+}
+.lightbox-img {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: var(--radius-control);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+}
+.lightbox-none {
+  display: grid;
+  place-items: center;
+  width: min(420px, 100%);
+  height: 220px;
+  flex: none;
+  color: var(--text-muted);
+  background: var(--surface-2);
+}
+.lightbox-extra {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.lightbox-extra .inp {
+  width: min(320px, 100%);
+}
+.lightbox-close {
+  all: unset;
+  position: fixed;
+  top: var(--space-4);
+  right: var(--space-4);
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--surface-1);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: var(--text-15);
+}
+.lightbox-close:hover {
+  background: var(--surface-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox-scrim {
+    animation: none;
+  }
+}
+/* The ⤢ that opens a picture full screen: on the stage, and on a thumbnail that already has its own click.
+   Bottom-left: the one corner free of the status dot (bottom-right), a tag (top-left) and the stage's own
+   ⋯ menu, version count and "Use this version" (top-right, bottom-center, bottom-right). */
+.pic-expand {
+  all: unset;
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-control);
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-out);
+}
+.thumb:hover .pic-expand,
+.stage:hover .pic-expand,
+.pic-expand:focus-visible {
+  opacity: 1;
+}
+.pic-expand:hover {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+/* The stage's own actions: Upload and Paste on an empty stage, a ⋯ on a picture to replace or remove it. */
+.stage-add {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.stage-more {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 3;
+}
+.stage-more .more-btn {
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--text-primary);
+  opacity: 0;
+  transition:
+    opacity var(--duration-fast),
+    background var(--duration-fast);
+}
+.stage:hover .stage-more .more-btn,
+.stage-more .more-btn:focus-visible,
+.stage-more .more-menu.is-open .more-btn {
+  opacity: 1;
+}
+.stage-more .more-btn:hover {
+  background: rgba(0, 0, 0, 0.85);
+}
+@media (hover: none) {
+  .stage-more .more-btn {
+    opacity: 1;
+  }
+}
+
+/* Characters, Locations, Style Frame, Frames, Animate: the editor sits in the middle of
+   the space above the strip, with equal room above and below, rather than hugging the top. The picture never
+   grows past the room left for it. */
+.content.step-characters .ws-center,
+.content.step-locations .ws-center,
+.content.step-style .ws-center,
+.content.step-frames .ws-center,
+.content.step-animate .ws-center {
+  /* Centered only while it fits: anything taller scrolls from its top, never cut off above. */
+  justify-content: safe center;
+  overflow-y: auto;
+  padding-block: var(--space-6);
+}
+.content.step-characters .studio,
+.content.step-locations .studio,
+.content.step-style .studio,
+.content.step-frames .studio,
+.content.step-animate .studio,
+/* Animate has no .studio-page ancestor to cap its width, unlike Locations/Style Frame/Frames, so the card itself
+   needs the same rule wherever a page wraps .studio in one (it becomes display:contents and drops out of this). */
+.content.step-animate .studio-card {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+.content.step-characters .stage,
+.content.step-locations .stage,
+.content.step-style .stage,
+.content.step-frames .stage,
+.content.step-animate .stage {
+  max-height: calc(var(--room) - 160px);
+}
+/* A character, location, style frame or frame picture isn't cropped to the film's shape, so once one is showing, the stage drops
+   its own 16/10 box and shrinks to fit around whatever shape that picture actually has — no letterboxing either way.
+   (object-fit can't do this alone: it only fits the content inside a box, and the box itself would still be the
+   wrong shape. Letting the picture keep its own natural size, capped only by max-width/max-height, makes the box
+   match it exactly.) The empty stage (no picture yet) keeps the generic box above, since there's nothing yet to
+   take the shape of. The cap is the room actually left on the page (not a flat vh), so a tall 9:16 picture fits
+   on one page exactly like a 16:9 one does, with no scroll to see its bottom. */
+.content.step-characters .stage:not(.is-empty),
+.content.step-locations .stage:not(.is-empty),
+.content.step-style .stage:not(.is-empty),
+.content.step-frames .stage:not(.is-empty),
+.content.step-animate .stage:not(.is-empty) {
+  aspect-ratio: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: 100%;
+  max-height: min(calc(var(--room) - 160px), 640px);
+  align-self: center;
+}
+.content.step-characters .stage:not(.is-empty) img,
+.content.step-locations .stage:not(.is-empty) img,
+.content.step-style .stage:not(.is-empty) img,
+.content.step-frames .stage:not(.is-empty) img,
+.content.step-animate .stage:not(.is-empty) img,
+.content.step-animate .stage:not(.is-empty) video {
+  aspect-ratio: auto;
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(calc(var(--room) - 160px), 640px);
+}
+
+/* A studio page with nothing on it yet: the outline of the picture to come, a line, and the one thing to do. */
+.studio-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: auto;
+  padding: var(--space-6) var(--space-4);
+  max-width: 420px;
+  text-align: center;
+}
+.studio-empty-frame {
+  display: grid;
+  place-items: center;
+  width: 168px;
+  aspect-ratio: 16 / 10;
+  margin-bottom: var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-panel);
+  background: radial-gradient(ellipse at 50% 40%, var(--surface-2), transparent 75%);
+  color: var(--text-muted);
+}
+.studio-empty-frame svg {
+  width: 44px;
+  height: 44px;
+}
+.studio-empty h2 {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+.studio-empty p {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-13);
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* A studio page: the bulk actions in a slim bar at the top right, over the studio. */
+.studio-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+.studio-page-bar {
+  display: flex;
+  justify-content: flex-end;
+  min-height: var(--control-h);
+}
+.studio-bulk {
+  display: flex;
+  gap: var(--space-1);
+}
+.studio-bulk .cost {
+  color: var(--text-muted);
+}
+/* What's changed since the picture was made (the prompt, a reference it was built on, or both), under it: one
+   banner either way. Approved, it's dismissable - the ✕ keeps the approval and records everything as it is now,
+   turning it green again; not approved yet, there's nothing to keep, so it just says to regenerate. */
+.studio-prompt-changed {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--st-review) 40%, transparent);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--st-review) 10%, transparent);
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+}
+.studio-prompt-changed b {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.studio-pc-x {
+  all: unset;
+  margin-left: auto;
+  cursor: pointer;
+  opacity: 0.7;
+  font-size: var(--text-12);
+  line-height: 1;
+  padding: 2px;
+}
+.studio-pc-x:hover {
+  opacity: 1;
+}
+.studio-why {
+  margin: 0;
+}
+/* Above the empty picture: this frame's base or continuity reference isn't generated or approved yet, so
+   Generate is blocked on it specifically - grey, not stale orange or review yellow, since there's nothing wrong,
+   just something to do first (usually on an earlier shot). */
+.studio-waiting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid color-mix(in srgb, var(--st-working) 45%, transparent);
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--st-working) 12%, transparent);
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+}
+.studio-waiting b {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.studio-rejected .reject-chips {
+  gap: var(--space-1) var(--space-2);
+}
+.stage.is-rejected img,
+.stage.is-rejected video {
+  opacity: 0.5;
+}
+.stage-tag.is-rejected {
+  color: color-mix(in srgb, var(--st-failed) 75%, var(--text-primary));
+}
+/* Notes (and a location's angle and set map), folded under the actions: rarely changed. */
+.studio-notes > summary {
+  width: fit-content;
+  padding: 5px 8px;
+  margin-left: -8px;
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  cursor: pointer;
+  list-style: none;
+}
+.studio-notes > summary::-webkit-details-marker {
+  display: none;
+}
+.studio-notes > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1em;
+  transition: transform var(--duration-fast);
+}
+.studio-notes[open] > summary::before {
+  transform: rotate(90deg);
+}
+.studio-notes > summary:hover {
+  background: var(--surface-3);
+  color: var(--text-primary);
+}
+.studio-notes > summary:focus-visible {
+  outline: 2px solid var(--select);
+}
+.studio-notes[open] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.studio-angle-of {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-notes > summary::before {
+    transition: none;
+  }
+}
+
+/* Copy for Gemini: over the page, never in it. The prompt, then each picture to attach, in order. */
+.cs {
+  width: min(460px, 100%);
+  max-height: calc(100vh - 2 * var(--space-6));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  animation: dr-confirm-in var(--duration-normal) var(--ease-out);
+}
+.cs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cs-head h2 {
+  margin: 0;
+  font-size: var(--text-15);
+  font-weight: 600;
+}
+.cs-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.cs-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--surface-2);
+  transition: border-color var(--duration-fast);
+}
+/* What's on the clipboard right now. */
+.cs-list li.on {
+  border-color: var(--select);
+}
+.cs-n {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  font-size: var(--text-11);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.cs-list img {
+  flex: none;
+  width: 56px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 4px;
+  cursor: grab;
+  outline: 1px solid var(--border);
+}
+.cs-what {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-13);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cs-what b {
+  font-weight: 500;
+}
+.cs-copy {
+  flex: none;
+  min-width: 84px;
+}
+.cs-copy.is-done {
+  color: color-mix(in srgb, var(--st-approved) 75%, var(--text-primary));
+}
+.cs .note {
+  margin: 0;
+}
+.cs-foot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ---------- Post dialog: one circle per platform, live from the same post data the inline status uses ---------- */
+.pd {
+  width: min(380px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5) var(--space-5);
+  background: var(--surface-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  animation: dr-confirm-in var(--duration-normal) var(--ease-out);
+}
+.pd-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.pd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.pd-circle {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  color: var(--text-secondary);
+  font-size: var(--text-13);
+  font-weight: 600;
+}
+.pd-circle.busy {
+  border-color: var(--st-working);
+  color: var(--st-working);
+}
+.pd-circle.ok {
+  border-color: var(--st-approved);
+  background: var(--st-approved);
+  color: var(--surface-1);
+}
+.pd-circle.bad {
+  border-color: var(--st-failed);
+  color: var(--st-failed);
+}
+.pd-name {
+  flex: 1;
+  font-size: var(--text-13);
+}
+.pd-fail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-basis: 100%;
+  padding-left: calc(28px + var(--space-3));
+}
+
+/* ---------- Frames on the studio ---------- */
+/* The References pane on Frames and Animate: a slim rail until opened, then every picture a shot can send. */
+.ref-pane {
+  width: var(--bin-w);
+  box-sizing: border-box;
+}
+.ref-pane.is-collapsed {
+  width: var(--rail-w);
+  padding: 0;
+}
+.ref-rail {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-3) 0;
+  color: var(--text-secondary);
+  font-size: var(--text-12);
+  cursor: pointer;
+  transition:
+    background var(--duration-fast),
+    color var(--duration-fast);
+}
+.ref-rail:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+.ref-rail:focus-visible {
+  outline: 2px solid var(--select);
+  outline-offset: -2px;
+}
+.ref-rail-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  letter-spacing: 0.02em;
+}
+.ref-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--text-13);
+}
+.ref-head b {
+  font-weight: 500;
+}
+.ref-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.ref-section-title {
+  margin: 0;
+  font-size: var(--text-11);
+  font-weight: 500;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+/* Every tile in the pane the same size, whatever it shows: one column width, the film's shape. */
+.ref-pane .bin-grid .tl-shot {
+  height: auto;
+  min-width: 0;
+  align-items: stretch;
+  gap: 3px;
+}
+.ref-pane .bin-grid .tl-pick,
+.ref-pane .bin-grid .tl-pick .thumb {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+/* A reference picture sizes to whatever shape it was given, not the film's (a character sheet can be 9:16 in a
+   16:9 film, or the other way round) — a shot's frame below is the one exception, since it is the film's shape. */
+.ref-pane .bin-grid .tl-pick .thumb:not(.thumb-square) {
+  aspect-ratio: auto;
+}
+.ref-pane .bin-grid .tl-pick .thumb:not(.thumb-square) img {
+  height: auto;
+  object-fit: contain;
+}
+.ref-pane .bin-grid.bin-grid-frames .tl-pick .thumb:not(.thumb-square) {
+  aspect-ratio: var(--ar, 16 / 9);
+}
+.ref-pane .bin-grid.bin-grid-frames .tl-pick .thumb:not(.thumb-square) img {
+  height: 100%;
+  object-fit: cover;
+}
+.ref-pane .strip-name {
+  max-width: 100%;
+}
+.ref-pane .tl-shot.on .strip-name {
+  color: var(--text-primary);
+}
+.ref-pane .bin-grid .strip-add {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--ar, 16 / 9);
+  align-self: start;
+  padding: 0;
+}
+.strip-edit:hover {
+  background: var(--surface-3);
+  border-color: var(--text-secondary);
+}
+.ref-new {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+@media (max-width: 760px) {
+  .ref-pane,
+  .ref-pane.is-collapsed {
+    width: auto;
+  }
+  .ref-pane.is-collapsed {
+    max-height: none;
+  }
+  .ref-rail {
+    flex-direction: row;
+    justify-content: center;
+    height: auto;
+    padding: var(--space-2);
+  }
+  .ref-rail-label {
+    writing-mode: horizontal-tb;
+    transform: none;
+  }
+}
+
+/* A frame on the studio: its seconds and tier beside "Shot 4 of 12", the note under the prompt, Start from. */
+.studio-head > div {
+  min-width: 0;
+}
+.studio-meta-extra {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: var(--space-3);
+  vertical-align: middle;
+}
+.studio-meta {
+  display: inline-block;
+}
+.studio-meta-extra .inp {
+  height: 24px;
+  padding-block: 0;
+  font-size: var(--text-12);
+}
+.frame-controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.studio-why .btn {
+  margin-left: var(--space-2);
+}
+.pc-chip.is-not-sent .pc-thumb {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+/* ---------- "Act it out": the motion-reference block on Animate ---------- */
+.ref-menu,
+.ref-phone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+.ref-phone {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.ref-phone input.inp {
+  width: 100%;
+  font-size: var(--text-12);
+}
+.ref-phone-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+.ref-qr {
+  flex: none;
+  border-radius: var(--radius-control);
+  background: #fff;
+  padding: var(--space-1);
+}
+.ref-phone-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+  flex: 1;
+}
+.ref-phone-link input.inp {
+  width: 100%;
+  font-size: var(--text-12);
+}
+.ref-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+.ref-recorder {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+}
+.ref-preview {
+  width: 220px;
+  max-width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: var(--radius-panel);
+  background: var(--bg);
+}
+.ref-count {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: var(--text-15);
+  font-weight: 600;
+  color: #fff;
+  text-shadow: 0 1px 6px rgb(0 0 0 / 60%);
+}
+.ref-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+}
+.ref-preview-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.ref-poster {
+  width: 56px;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+}
+.ref-trim {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  font-size: var(--text-12);
+  color: var(--text-secondary);
+}
+.ref-trim label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ref-trim input {
+  width: 72px;
+}
+
+/* ---------- the phone's own capture page ---------- */
+.capture-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: 100dvh;
+  padding: var(--space-4);
+  text-align: center;
+}
+.btn.lg {
+  font-size: var(--text-15);
+  padding-block: var(--space-3);
+  padding-inline: var(--space-5);
+}
+.capture-done {
+  font-size: var(--text-15);
+  font-weight: 500;
+}

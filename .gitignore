@@ -1,0 +1,33 @@
+.env
+node_modules
+projects/*/assets/
+projects/*/logs/
+projects/*/exports/
+exports/
+.DS_Store
+
+.phone-key
+ideas.json
+ready-to-post/
+logs/
+projects/_to_delete/
+tools/__pycache__/
+*.draft.json
+projects/*/_work/draft.json
+projects/*/_work/*.jpg
+projects/*/project.json
+projects/*/edit.json
+projects/*/ledger.jsonl
+web/dist/
+test-results/
+playwright-report/
+projects/_backups/
+
+# Worktrees for parallel Claude Code sessions
+.claude/worktrees/
+# The database (films, timelines, spend): backed up to R2 by npm run backup:offsite, never committed
+projects/_data/
+.neon
+# Feature 13 regression baseline (stills + exports from real source media): regenerate with
+# test/support/baseline-capture.ts, never committed - large binaries, trivially reproducible.
+test/support/.baseline/

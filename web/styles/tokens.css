@@ -1,0 +1,94 @@
+/* Darkroom's design tokens (DESIGN.md). Every color, size and font comes from here; nothing else hardcodes them.
+   Framer's dark product UI: black canvas, near-black panels, white text, one sky-blue accent for primary buttons only.
+   The pictures bring the color. Status colors are the one exception, on status dots, chips and error text only. */
+:root {
+  --bg: #000000;
+  --surface-1: #0f0f0f; /* bin, timeline, panels */
+  --surface-2: #181818; /* cards, inputs, thumbnail placeholders */
+  --surface-3: #232323; /* hover, raised controls, popovers */
+  /* Every page's background (from a night-sky reference): a dark, cool-toned gradient, clearly lit across the
+     middle third of the page with a soft blue-grey glow, falling to near-black in the corners. A futuristic cast, not
+     neutral grey. Its lightest point (about #46464e) still keeps secondary and muted text comfortably readable.
+     Fixed to the window, so it doesn't scroll with a long page. */
+  --canvas-edge: #020203;
+  --canvas-low: #121216;
+  --canvas-mid: #46464e;
+  --canvas-haze: rgba(150, 180, 255, 0.16);
+  --canvas-streak: rgba(150, 180, 255, 0.1);
+  --canvas:
+    radial-gradient(ellipse 85% 55% at 50% 42%, var(--canvas-haze), transparent 72%),
+    radial-gradient(ellipse 46% 16% at 20% 78%, var(--canvas-streak), transparent 70%),
+    radial-gradient(ellipse 36% 12% at 80% 22%, var(--canvas-streak), transparent 70%),
+    radial-gradient(ellipse 130% 100% at 50% 50%, var(--canvas-mid) 0%, var(--canvas-low) 55%, var(--canvas-edge) 100%);
+  --border: #2d2d2d;
+  --border-strong: #3d3d3d;
+  --text-primary: #ffffff;
+  --text-secondary: #a6a6a6;
+  --text-muted: #7a7a7a; /* lifted from #666 so hints stay readable on the page gradient */
+  --accent: #0099ff; /* primary buttons only, one per view */
+  --accent-hover: #0088ee;
+  --select: #ffffff; /* selection: a white outline, never blue */
+
+  /* Status: approved green, needs review yellow, working grey and turning, failed red, out of date
+     orange, empty an outline. Rejected (restored after a revert) is violet, not another red: a decision made, not a
+     second error, and a hue away from red/orange/yellow/green keeps it legible at the dot's small size and under
+     color blindness, rather than relying on a shade difference alone. */
+  --st-approved: #3ecf8e;
+  --st-review: #f5c542;
+  --st-working: #8c8c8c;
+  --st-failed: #f05252;
+  --st-rejected: #a855f7;
+  --st-stale: #ff8a3d;
+
+  --font: "Inter Variable", Inter, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-features: "cv01", "cv05", "cv09", "cv11", "ss03";
+  --code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-15: 15px;
+  --text-20: 20px;
+  --text-28: 28px;
+
+  --radius-control: 6px; /* buttons, inputs, thumbnails */
+  --radius-panel: 10px;
+  --control-h: 28px; /* Action and Dropdown (controls.css) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  --topbar-h: 48px;
+  --filmbar-h: 44px;
+  --bin-w: 248px;
+  --rail-w: 36px; /* the References pane collapsed */
+  --panel-w: 400px;
+  --timeline-h: 118px;
+  /* Every bottom strip's tile has this shape, whatever the film's: a 9:16 picture shows its middle there. */
+  --strip-tile-ar: 16 / 9;
+
+  --duration-fast: 120ms;
+  --duration-normal: 220ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --panel-shadow: -12px 0 32px rgba(0, 0, 0, 0.5); /* the side panel's one shadow */
+
+  /* Older names the existing pages use, pointed at the tokens. */
+  --panel: var(--surface-1);
+  --panel-2: var(--surface-2);
+  --line: var(--border);
+  --line-2: var(--border-strong);
+  --fg: var(--text-primary);
+  --muted: var(--text-secondary);
+  --dim: var(--text-muted);
+  --accent-ink: #000000;
+  --ok: var(--st-approved);
+  --bad: var(--st-failed);
+  --warn: var(--st-review);
+  --body: var(--font);
+  --display: var(--font);
+  --mono: var(--font);
+  color-scheme: dark;
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Play the film</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#000}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;box-sizing:border-box;background:#050505;color:#f2f2f2;font-family:Inter,system-ui,sans-serif;font-size:13px;display:flex;align-items:center;justify-content:center">
+<div role="dialog" aria-label="Play the film" style="background:#111;border:1px solid #262626;border-radius:14px;padding:22px 22px 18px;display:flex;flex-direction:column;gap:14px;align-items:center;position:relative">
+<a href="Frames.dc.html" aria-label="Close" style="position:absolute;right:14px;top:10px;color:#8a8a8a;text-decoration:none;font-size:16px">✕</a>
+<div style="width:400px;height:711px;border-radius:6px;background:#262626;display:flex;align-items:flex-end;justify-content:center;padding-bottom:28px;box-sizing:border-box">
+<span style="background:rgba(0,0,0,.6);border-radius:6px;padding:6px 12px;font-size:15px">Up you get.</span>
+</div>
+<div style="display:flex;gap:2px;width:400px;height:4px">
+<sc-for list="{{segs}}" as="g" hint-placeholder-count="33"><span style="flex:1;border-radius:2px;background:{{g.bg}}"></span></sc-for>
+</div>
+<div style="display:flex;align-items:center;gap:14px">
+<button type="button" aria-label="Previous shot" style="width:32px;height:32px;border-radius:50%;border:1px solid #333;background:#1b1b1b;color:#eee;font-size:11px">◀</button>
+<button type="button" aria-label="Pause" style="width:42px;height:42px;border-radius:50%;border:none;background:#f2f2f2;color:#000;font-size:13px">❚❚</button>
+<button type="button" aria-label="Next shot" style="width:32px;height:32px;border-radius:50%;border:1px solid #333;background:#1b1b1b;color:#eee;font-size:11px">▶</button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const segs = Array.from({ length: 33 }, (_, i) => ({ bg: i < 4 ? '#f2f2f2' : (i === 4 ? '#bdbdbd' : '#333') }));
+    return { segs };
+  }
+}
+</script>
+</body>
+</html>

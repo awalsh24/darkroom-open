@@ -1,0 +1,5 @@
+# Gitignored files a fresh worktree needs, copied in from the main checkout.
+# .env holds the API keys; without it the app runs but every real provider call fails. Tests don't need it (they run
+# with DARKROOM_MOCK=1). Film state (projects/*/project.json, assets/) is left out on purpose: workers never touch real
+# films.
+.env

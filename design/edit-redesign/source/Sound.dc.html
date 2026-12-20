@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Edit, Sounds tab and sound selected</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0;background:#000}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;box-sizing:border-box;background:#0b0b0b;color:#f2f2f2;font-family:Inter,system-ui,sans-serif;font-size:13px;display:flex;flex-direction:column;overflow:hidden">
+<div style="height:40px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid #1e1e1e;gap:10px">
+<span style="font-weight:600">Darkroom</span><span style="color:#6b6b6b">|</span><span style="color:#a0a0a0">My Film</span>
+<div style="flex:1;display:flex;justify-content:center;gap:4px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="7"><span style="padding:6px 10px;border-radius:6px;font-size:12px;color:{{s.color}};background:{{s.bg}}">{{s.n}}</span></sc-for>
+</div>
+<a href="Play.dc.html" style="color:#cfcfcf;font-size:12px;text-decoration:none">▶ Play</a>
+<span style="color:#cfcfcf;font-size:12px">Walkthrough</span>
+</div>
+<div style="height:44px;display:flex;align-items:center;padding:0 16px;border-bottom:1px solid #1e1e1e;gap:12px">
+<span style="font-size:15px;font-weight:600">Edit</span>
+<div style="flex:1"></div>
+<button type="button" style="background:none;border:none;color:#bdbdbd;font-size:12px">History</button>
+<button type="button" style="background:#0099ff;border:none;color:#fff;border-radius:6px;padding:7px 14px;font-size:12px;font-weight:600">Export</button>
+</div>
+<div style="height:390px;display:flex;border-bottom:1px solid #1e1e1e">
+<div style="width:320px;border-right:1px solid #1e1e1e;display:flex;flex-direction:column;overflow:hidden"><div style="display:flex;gap:16px;padding:12px 14px 8px;font-size:12px"><a href="Main.dc.html" style="color:#8a8a8a;text-decoration:none">Media</a><span style="font-weight:600">Sounds</span><a href="Voices.dc.html" style="color:#8a8a8a;text-decoration:none">Voices</a><span style="color:#8a8a8a">Text</span></div>
+<div style="padding:4px 14px 8px"><input aria-label="Describe a sound" placeholder="Describe a sound" style="width:100%;box-sizing:border-box;background:#151515;border:1px solid #2c2c2c;border-radius:6px;color:#eee;font:12px Inter,sans-serif;padding:8px"></div>
+<div style="display:flex;flex-direction:column;padding:0 8px;overflow:hidden">
+<sc-for list="{{lib}}" as="m" hint-placeholder-count="8"><div style="display:flex;align-items:center;gap:10px;padding:7px 6px;border-radius:6px;font-size:12px;background:{{m.bg}}"><span style="width:8px;height:8px;border-radius:2px;background:{{m.c}};flex:none"></span><span style="flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{m.n}}</span><span style="color:#6f6f6f;font-size:11px">{{m.l}}</span></div></sc-for>
+</div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+<div style="width:180px;height:320px;background:#1d1d1d;border:1px solid #2a2a2a;border-radius:4px"></div>
+<div style="display:flex;align-items:center;gap:14px;font-size:12px;color:#9a9a9a"><span>0:05.52</span><button type="button" aria-label="Play" style="width:28px;height:28px;border-radius:50%;border:none;background:#f2f2f2;color:#000">▶</button><span>1:38.34</span></div>
+</div>
+<div style="width:300px;border-left:1px solid #1e1e1e;padding:16px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px">
+<div style="font-size:15px;font-weight:600">Metal tool lift</div>
+<textarea aria-label="Prompt" rows="3" style="background:#151515;border:1px solid #2c2c2c;border-radius:6px;color:#eee;font:12px/1.45 Inter,sans-serif;padding:8px;resize:none">light metal clatter, a small metal tool lifted off a metal tray, one-shot, close, dry</textarea>
+<div style="display:flex;gap:6px">
+<sc-for list="{{takes}}" as="k" hint-placeholder-count="3"><button type="button" style="flex:1;height:34px;border-radius:6px;background:#1b1b1b;border:1px solid {{k.bc}};color:{{k.c}};font-size:12px">{{k.n}}</button></sc-for>
+<button type="button" aria-label="Regenerate" style="width:40px;height:34px;border-radius:6px;background:#1b1b1b;border:1px solid #333;color:#ddd;font-size:14px">↻</button>
+</div>
+<div style="border-top:1px solid #1e1e1e;padding-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;font-size:12px;color:#9a9a9a">
+<span>Length <b style="color:#eee;font-weight:500">0.6s</b></span><span>Volume <b style="color:#eee;font-weight:500">0 dB</b></span>
+<span>Fade in <b style="color:#eee;font-weight:500">0</b></span><span>Fade out <b style="color:#eee;font-weight:500">0.1s</b></span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;font-size:12px;color:#cfcfcf;border-top:1px solid #1e1e1e;padding-top:12px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span style="flex:1">02 The bear at the tray</span><button type="button" style="background:none;border:none;color:#8a8a8a;font-size:12px">Untie</button></div>
+</div>
+</div>
+<div style="flex:1;display:flex;flex-direction:column">
+<div style="height:34px;display:flex;align-items:center;gap:16px;padding:0 14px;border-bottom:1px solid #1e1e1e;font-size:12px;color:#c8c8c8">
+<span>Split</span><span>Trim</span><span style="display:flex;align-items:center;gap:5px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Tie</span>
+<div style="flex:1"></div><span style="color:#7d7d7d">Snap</span>
+</div>
+<div style="flex:1;display:flex">
+<div style="width:40px;flex:none;border-right:1px solid #1e1e1e"><div style="height:20px"></div><div style="height:40px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-top:1px solid #161616"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7d7d7d" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div style="height:40px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-top:1px solid #161616"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7d7d7d" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><div style="height:72px;box-sizing:border-box;border-top:1px solid #2a2a2a;background:#101010"></div><div style="height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-top:1px solid #161616"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7d7d7d" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></div><div style="height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-top:1px solid #161616"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7d7d7d" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></div><div style="height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;border-top:1px solid #161616"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7d7d7d" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></div></div>
+<div style="position:relative;flex:1;overflow:hidden">
+<div style="height:20px;position:relative;font-size:10.5px;color:#6f6f6f"><sc-for list="{{ticks}}" as="k" hint-placeholder-count="8"><span style="position:absolute;top:4px;left:{{k.x}}">{{k.t}}</span></sc-for></div>
+<div style="position:relative;height:40px;box-sizing:border-box;border-top:1px solid #161616;"><sc-for list="{{over}}" as="o" hint-placeholder-count="1"><div style="position:absolute;top:5px;height:30px;left:{{o.x}};width:{{o.w}};background:#2a2a2a;border:1px solid #3a3a3a;border-radius:4px;box-sizing:border-box"></div></sc-for></div>
+<div style="position:relative;height:40px;box-sizing:border-box;border-top:1px solid #161616;"></div>
+<div style="position:relative;height:72px;box-sizing:border-box;border-top:1px solid #2a2a2a;background:#101010;"><sc-for list="{{clips}}" as="c" hint-placeholder-count="9"><div style="position:absolute;top:6px;height:58px;left:{{c.x}};width:{{c.w}};box-sizing:border-box;background:#2a2a2a;border:{{c.border}};border-radius:4px"><sc-if value="{{c.newTake}}" hint-placeholder-val="{{false}}"><span style="position:absolute;right:5px;top:5px;width:8px;height:8px;border-radius:50%;background:#f3a93b"></span></sc-if></div></sc-for></div>
+<div style="position:relative;height:48px;box-sizing:border-box;border-top:1px solid #161616;"><sc-for list="{{snd0}}" as="a" hint-placeholder-count="4"><div style="position:absolute;top:5px;height:38px;left:{{a.x}};width:{{a.w}};background:{{a.bg}};border:{{a.b}};border-radius:4px;box-sizing:border-box"><sc-if value="{{a.tied}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:3px;top:3px;opacity:.8"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span></sc-if></div></sc-for></div>
+<div style="position:relative;height:48px;box-sizing:border-box;border-top:1px solid #161616;"><sc-for list="{{snd1}}" as="a" hint-placeholder-count="4"><div style="position:absolute;top:5px;height:38px;left:{{a.x}};width:{{a.w}};background:{{a.bg}};border:{{a.b}};border-radius:4px;box-sizing:border-box"><sc-if value="{{a.tied}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:3px;top:3px;opacity:.8"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span></sc-if></div></sc-for></div>
+<div style="position:relative;height:48px;box-sizing:border-box;border-top:1px solid #161616;"><sc-for list="{{snd2}}" as="a" hint-placeholder-count="4"><div style="position:absolute;top:5px;height:38px;left:{{a.x}};width:{{a.w}};background:{{a.bg}};border:{{a.b}};border-radius:4px;box-sizing:border-box"><sc-if value="{{a.tied}}" hint-placeholder-val="{{false}}"><span style="position:absolute;left:3px;top:3px;opacity:.8"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#ddd" stroke-width="2" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span></sc-if></div></sc-for></div>
+<div style="position:absolute;top:0;bottom:0;left:243px;width:1px;background:#f2f2f2"></div>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const S = 44, px = s => Math.round(s * S) + 'px';
+    const names = ['Story','Characters','Locations','Frames','Animate','Edit','Post'];
+    const steps = names.map((n, i) => ({ n: (i + 1) + ' ' + n, color: i === 5 ? '#fff' : '#8fd3a8', bg: i === 5 ? '#222' : 'transparent' }));
+    const cut = [[0,4.04],[4.04,8.08],[8.08,12.13],[12.13,15.57],[15.57,19.14],[19.14,21.1],[21.1,24.65],[24.65,28.69],[28.69,32.73]];
+    const clips = cut.map(([a, b], i) => ({ x: px(a), w: px(b - a), newTake: i === 5, border: i === -1 ? '2px solid #f2f2f2' : '1px solid #3a3a3a' }));
+    const ticks = [0,4,8,12,16,20,24,28].map(t => ({ x: px(t + 0.05), t: '0:' + String(t).padStart(2, '0') }));
+    const kind = { v: ['#1b2a3a', '#2f4b69'], f: ['#2a1f33', '#4b3a5c'], r: ['#17251d', '#2c4a37'], m: ['#2b2214', '#5c4625'] };
+    const mk = list => list.map(([k, a, l, id]) => ({ x: px(a), w: px(l), bg: kind[k][0], b: id === 'lift' ? '2px solid #f2f2f2' : '1px solid ' + kind[k][1], tied: k === 'f' || k === 'v' }));
+    const snd0 = mk([['v',4.9,1.8],['v',8.5,2.9],['v',12.6,2.3],['v',16.2,1.1],['v',21.6,2.3],['v',25.0,1.9]]);
+    const snd1 = mk([['f',1.2,0.5],['f',5.52,0.6,'lift'],['f',9.2,0.5],['f',16.0,0.5],['f',19.6,0.8],['f',22.4,0.9]]);
+    const snd2 = mk([['f',6.0,1.0],['f',20.7,0.4],['r',0,30.6]]).map(a => a.w === px(30.6) ? { ...a, tied: false } : a);
+    const over = [{ x: px(29.2), w: px(0.6) }];
+    const lib = [['Bedroom, night','#2c4a37','loop'],['Metal tool lift','#4b3a5c','0.6s'],['Plush arm rustle','#4b3a5c','1.0s'],['Fabric rustle, head tilt','#4b3a5c','0.5s'],['Two paw pats','#4b3a5c','0.5s'],['Plush laid on bed','#4b3a5c','0.8s'],['Bed-spring creak','#4b3a5c','0.4s']].map(([n,c,l], i) => ({ n, c, l, bg: i === 1 ? '#1b1b1b' : 'transparent' }));
+    const takes = [['A','#f2f2f2','#fff'],['B','#333','#9a9a9a'],['C','#333','#9a9a9a']].map(([n,bc,c]) => ({ n, bc, c }));
+    return { steps, clips, ticks, snd0, snd1, snd2, over, lib, takes };
+  }
+}
+</script>
+</body>
+</html>
