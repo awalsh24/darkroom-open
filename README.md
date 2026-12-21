@@ -1,6 +1,5 @@
 # Darkroom
 
-> _Demo video/GIF goes here._
 
 A local tool for making AI-animated short films: story → characters → locations → frames → clips → cut on Edit → Export.
 
